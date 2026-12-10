@@ -1,1 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ESS Semester 1 Review Arcade v1</title>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#070b1a;color:#e8f1ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+.scr{position:absolute;left:0;top:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 14px) 14px;box-sizing:border-box}
+h1{margin:6px 0 2px 0;font-size:30px;line-height:1.05;text-align:center;letter-spacing:1px;color:#5ff5ff;text-shadow:0 0 12px #00e5ff,0 0 26px #0077ff}
+.sub{text-align:center;color:#ff5ce1;font-weight:700;font-size:14px;letter-spacing:2px;text-shadow:0 0 10px #ff00c8;margin-bottom:10px}
+.panel{background:#0f1630;border:1px solid #23305e;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 0 14px rgba(0,229,255,0.12)}
+.lbl{font-size:13px;font-weight:800;color:#8fb3ff;letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+input[type=text]{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:2px solid #2b3d7a;background:#060a18;color:#fff;outline:none;-webkit-user-select:text;user-select:text}
+input[type=text]:focus{border-color:#00e5ff}
+.grid{display:-webkit-box;display:flex;flex-wrap:wrap;margin:-4px}
+.pill{flex:1 0 21%;margin:4px;padding:11px 0;text-align:center;border-radius:10px;background:#141f45;border:2px solid #2b3d7a;font-weight:800;font-size:16px;color:#cfe0ff}
+.pill.on{background:#00b8d4;border-color:#5ff5ff;color:#001018;box-shadow:0 0 12px #00e5ff}
+.sec{display:flex;align-items:center;padding:9px 8px;margin:5px 0;border-radius:10px;background:#141f45;border:2px solid #2b3d7a;font-size:14px}
+.sec.on{border-color:#39ff88;background:#0f2e2a}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid #5a6fae;margin-right:10px;flex:0 0 22px;text-align:center;line-height:20px;font-weight:900;color:#001a0d}
+.sec.on .chk{background:#39ff88;border-color:#39ff88}
+.secid{font-weight:900;color:#ffd84d;margin-right:6px}
+.btn{display:block;width:100%;box-sizing:border-box;padding:15px;margin:10px 0;border:none;border-radius:14px;font-size:19px;font-weight:900;letter-spacing:1px;color:#001018;background:#39ff88;box-shadow:0 0 16px #39ff88;text-align:center}
+.btn.dis{opacity:0.35;box-shadow:none}
+.btn.alt{background:#ff5ce1;box-shadow:0 0 16px #ff00c8;color:#1a0016}
+.btn.dark{background:#1b2652;color:#cfe0ff;box-shadow:none;border:2px solid #2b3d7a}
+.mini{display:inline-block;padding:7px 10px;border-radius:9px;background:#1b2652;border:1px solid #2b3d7a;font-size:13px;font-weight:800;color:#cfe0ff;margin:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;margin-bottom:8px}
+.tbox{padding:6px 10px;border-radius:10px;background:#0f1630;border:1px solid #23305e}
+#qTime{color:#ffd84d}
+#qScore{color:#39ff88}
+.chip{display:inline-block;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;margin:0 4px 4px 0}
+.c1{background:#2a1b52;color:#d6b8ff}
+.c2{background:#10324a;color:#7fe7ff}
+.c3{background:#3a2a0a;color:#ffd84d}
+#qText{font-size:19px;font-weight:700;line-height:1.32;margin:6px 0 10px 0}
+.opt{display:block;width:100%;box-sizing:border-box;text-align:left;padding:13px 12px;margin:8px 0;border-radius:12px;background:#141f45;border:2px solid #2b3d7a;color:#eaf2ff;font-size:16px;font-weight:600;line-height:1.25}
+.opt b{color:#5ff5ff;margin-right:8px}
+.opt.right{background:#0d3d22;border-color:#39ff88;box-shadow:0 0 12px #39ff88}
+.opt.wrong{background:#4a0f1c;border-color:#ff3b5c}
+.opt.dim{opacity:0.45}
+#fb{display:none;padding:12px;border-radius:12px;margin-top:6px;font-size:15px;line-height:1.35}
+#fb.good{background:#0d3d22;border:2px solid #39ff88}
+#fb.bad{background:#3d0d18;border:2px solid #ff3b5c}
+#fb .h{font-size:18px;font-weight:900;margin-bottom:4px}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 8px 0}
+table.dt th{background:#1b2652;color:#8fb3ff;padding:5px 3px;font-size:11px}
+table.dt td{border-top:1px solid #23305e;padding:5px 3px;text-align:center}
+.dots{display:flex;justify-content:center;margin:2px 0 8px 0}
+.dot{width:12px;height:12px;border-radius:6px;margin:0 5px;background:#23305e}
+.dot.r{background:#39ff88;box-shadow:0 0 8px #39ff88}
+.dot.w{background:#ff3b5c;box-shadow:0 0 8px #ff3b5c}
+.dot.c{background:#ffd84d}
+.gcard{display:flex;align-items:center;padding:12px;margin:9px 0;border-radius:14px;background:#141f45;border:2px solid #2b3d7a}
+.gicon{width:58px;height:58px;flex:0 0 58px;margin-right:12px;border-radius:12px;background:#060a18}
+.gname{font-size:18px;font-weight:900}
+.gdesc{font-size:13px;color:#9fb4e6;margin-top:2px;line-height:1.25}
+.gbest{font-size:12px;color:#ffd84d;margin-top:3px;font-weight:800}
+#scrGame{padding:0;overflow:hidden}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 6px) 12px 6px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;z-index:3;background:rgba(5,8,20,0.55);pointer-events:none}
+#gTime{color:#ffd84d}
+#gScore{color:#39ff88}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+#gOver{position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;background:rgba(3,6,16,0.86);padding:28px 20px;box-sizing:border-box;text-align:center}
+#gIntro{position:absolute;left:0;right:0;top:0;bottom:0;z-index:4;background:rgba(3,6,16,0.8);padding:28px 20px;box-sizing:border-box;text-align:center}
+.big{font-size:44px;font-weight:900;color:#39ff88;text-shadow:0 0 16px #39ff88;margin:14px 0}
+.rep{background:#ffffff;color:#111;border-radius:14px;padding:14px;margin:8px 0}
+.rep h2{margin:0 0 4px 0;font-size:20px;color:#0a2a6b}
+.rep .row{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;border-bottom:1px solid #e4e8f2}
+.rep table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.rep th{background:#0a2a6b;color:#fff;padding:5px 3px}
+.rep td{border-bottom:1px solid #dde3f0;padding:5px 3px;text-align:center}
+.rep td.l{text-align:left}
+.ok{color:#0a8a3a;font-weight:800}
+.rv{color:#c40030;font-weight:800}
+.hof{font-size:14px}
+.hof .r{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid #23305e}
+#modal{position:absolute;left:0;right:0;top:0;bottom:0;z-index:20;background:rgba(3,6,16,0.94);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 20px 16px;box-sizing:border-box}
+.note{font-size:12px;color:#8fa2cf;text-align:center;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<div class="scr" id="scrTitle">
+  <h1>EARTH SPACE<br>REVIEW ARCADE</h1>
+  <div class="sub">SEMESTER 1 EXAM PREP</div>
+  <div class="panel">
+    <div class="lbl">Your name</div>
+    <input type="text" id="inName" maxlength="28" placeholder="First and last name" autocomplete="off">
+  </div>
+  <div class="panel">
+    <div class="lbl">Class period</div>
+    <div class="grid" id="perGrid"></div>
+  </div>
+  <div class="panel">
+    <div class="lbl">How long will you play?</div>
+    <div class="grid" id="timeGrid"></div>
+  </div>
+  <div class="panel">
+    <div class="lbl">Sections to review</div>
+    <div style="margin-bottom:4px">
+      <span class="mini" id="selAll">All</span>
+      <span class="mini" id="selU1">Unit 1</span>
+      <span class="mini" id="selU2">Unit 2</span>
+    </div>
+    <div id="secList"></div>
+    <div class="note" style="margin-top:6px">Sections you miss more will show up more often.</div>
+  </div>
+  <div class="btn dis" id="btnStart">START</div>
+  <div class="btn dark" id="btnHof">HALL OF FAME</div>
+  <div class="note">Answer 4 questions, then pick a bonus game. Every right answer adds 5 seconds to your bonus game.</div>
+</div>
+
+<!-- QUIZ -->
+<div class="scr" id="scrQuiz" style="display:none">
+  <div class="top">
+    <div class="tbox" id="qRound">Round 1</div>
+    <div class="tbox" id="qTime">10:00</div>
+    <div class="tbox" id="qScore">0</div>
+  </div>
+  <div class="dots" id="qDots"></div>
+  <div class="panel">
+    <div id="qChips"></div>
+    <div id="qText"></div>
+    <div id="qTable"></div>
+    <div id="qOpts"></div>
+    <div id="fb"></div>
+  </div>
+  <div class="btn" id="btnNext" style="display:none">NEXT</div>
+  <div class="btn dark" id="btnQuit" style="font-size:14px;padding:10px">End session</div>
+</div>
+
+<!-- PICK GAME -->
+<div class="scr" id="scrPick" style="display:none">
+  <div class="top">
+    <div class="tbox" id="pRound">Round 1</div>
+    <div class="tbox" id="pTime">10:00</div>
+    <div class="tbox" id="pScore">0</div>
+  </div>
+  <h1 style="font-size:26px">BONUS GAME</h1>
+  <div class="sub" id="pInfo">3 of 4 right: 35 seconds</div>
+  <div id="gList"></div>
+</div>
+
+<!-- GAME -->
+<div class="scr" id="scrGame" style="display:none">
+  <canvas id="cv"></canvas>
+  <div id="hud"><span id="gName">FRUIT</span><span id="gTime">30</span><span id="gScore">0</span></div>
+  <div id="gIntro" style="display:none"></div>
+  <div id="gOver" style="display:none"></div>
+</div>
+
+<!-- REPORT -->
+<div class="scr" id="scrReport" style="display:none">
+  <h1 style="font-size:24px">SESSION REPORT</h1>
+  <div class="sub">SCREENSHOT THIS AND TURN IT IN ON CANVAS</div>
+  <div id="repBody"></div>
+  <div class="btn alt" id="btnAgain">PLAY AGAIN</div>
+  <div class="btn dark" id="btnHof2">HALL OF FAME</div>
+</div>
+
+<div id="modal" style="display:none"></div>
+</div>
+
+<script>
+/* ===== QUESTION BANK =====
+   [section, standard, packet ref, question, correct, wrong1, wrong2, wrong3, explanation, table]
+   Answers checked against the review key; corrections noted in explanations. */
+var SECS = [
+ {id:"1.1", name:"Afternoon Thunderstorms (Water Cycle)", u:1},
+ {id:"1.2", name:"Weather Forecasting", u:1},
+ {id:"1.3", name:"Hurricanes", u:1},
+ {id:"1.4", name:"Karst Topography", u:1},
+ {id:"1.5", name:"Earth Systems and Heat", u:1},
+ {id:"2.1", name:"Ocean Currents", u:2},
+ {id:"2.2", name:"Climate Factors", u:2},
+ {id:"2.3", name:"Carbon Cycle", u:2},
+ {id:"2.4", name:"Ice Ages and Proxy Evidence", u:2}
+];
+var E71="SC.912.E.7.1", E72="SC.912.E.7.2", E73="SC.912.E.7.3", E74="SC.912.E.7.4", E75="SC.912.E.7.5", E76="SC.912.E.7.6", E77="SC.912.E.7.7", E78="SC.912.E.7.8", E62="SC.912.E.6.2", E64="SC.912.E.6.4", P104="SC.912.P.10.4", L151="SC.912.L.15.1";
+var QB = [
+["1.1",E71,"#1","In the water cycle, which processes move water from the ground surface down into the aquifer?","Infiltration and groundwater recharge","Condensation and precipitation","Transpiration and evaporation","Runoff and condensation","Rain soaks into the soil (infiltration) and moves down to refill the aquifer (groundwater recharge)."],
+["1.1",E71,"#1","Water vapor released from the leaves of plants is called:","Transpiration","Precipitation","Infiltration","Runoff","Plants pull water up from their roots and release it as vapor through their leaves. That is transpiration."],
+["1.1",E71,"#2","What is the main energy source that drives evaporation in the water cycle?","The Sun (solar energy)","Heat from Earth's core","The Moon's gravity","Lightning from storms","Sunlight warms water so molecules gain enough energy to escape into the air as vapor."],
+["1.1",E71,"#2","How do clouds form?","Rising water vapor cools and condenses on tiny particles like dust","Water vapor heats up and expands into droplets","Wind lifts ocean water straight into the sky","Cold air sinks and freezes into clouds","As vapor rises it cools. Cooler vapor condenses onto dust or salt particles, making the droplets that form clouds."],
+["1.1",E71,"#3","Why does Florida get so many summer afternoon thunderstorms?","Strong sun evaporates water and heats land; sea breezes collide and lift the moist air","A cold front arrives every afternoon","High pressure sits over the state all day","The ocean cools faster than land each afternoon","Solar heating plus moisture from both coasts. The east and west coast sea breezes meet inland and force warm, moist air upward."],
+["1.1",E71,"#3","When water vapor condenses into a storm cloud, it:","Releases latent heat that powers the storm","Absorbs heat and cools the storm down","Removes all moisture from the air","Makes the air sink toward the ground","Condensation releases the heat energy that was stored during evaporation. That latent heat fuels the rising air in the storm."],
+["1.1",E71,"#4","Compared to natural land, a large paved parking lot causes:","More runoff and less infiltration","Less runoff and more infiltration","More aquifer recharge","Lower flood risk","Pavement is impermeable. Water cannot soak in, so it runs off, raising flood risk and reducing aquifer recharge."],
+["1.1",E71,"#4","Protecting natural wetlands and forests helps a community because they:","Let water soak in, recharging the aquifer and lowering flood risk","Increase runoff into the streets","Stop rain from ever reaching the ground","Speed up evaporation of groundwater","Natural land allows infiltration, which recharges groundwater and slows floodwater."],
+["1.1",E71,"#5","Pumping too much groundwater near Florida's coast can cause:","Saltwater intrusion into wells","Higher water tables","More freshwater springs","Fewer sinkholes","When freshwater is removed, salty seawater can move into the aquifer and ruin wells. Over-pumping also lowers water tables and can trigger sinkholes."],
+["1.1",E71,"#5","Lawn-watering restrictions are mainly meant to:","Reduce groundwater use so the water table does not drop too low","Increase runoff into lakes","Create more sinkholes","Raise sea level","Most Florida drinking water comes from the aquifer. Limiting watering protects that supply."],
+
+["1.2",E75,"Fronts table","Which front usually brings heavy rain and thunderstorms, followed by cooler air?","Cold front","Warm front","Stationary front","High-pressure ridge","At a cold front, dense cold air pushes under warm air and forces it up quickly, causing storms. Cooler air follows."],
+["1.2",E75,"Fronts table","A warm front usually brings:","Steady, lighter rain and clouds, then warmer air","Short, violent storms, then cooler air","Clear skies and dry air","Snow every time","Warm air slides gently up over cool air, making wide areas of clouds and steady rain."],
+["1.2",E75,"Fronts table","On a weather map, a front with triangles on one side and half-circles on the other that is not moving is a:","Stationary front","Occluded front","Cold front","Warm front","Stationary fronts alternate triangles and half-circles on opposite sides. Neither air mass is pushing the other, so the weather can stay cloudy and rainy for days."],
+["1.2",E75,"Fronts table","An occluded front forms when:","A faster cold front catches a warm front and lifts the warm air off the ground","Two warm air masses meet","A front stops moving","Warm air pushes under cold air","The cold front overtakes the warm front, lifting the warm air up. Expect mixed rain and shifting winds."],
+["1.2",E75,"#6","High-pressure systems usually bring:","Sinking air, clear skies, and light winds","Rising air, clouds, and rain","Hurricanes","Thunderstorms every day","Sinking air warms and dries out, so clouds do not form easily."],
+["1.2",E75,"#6","Why do low-pressure systems usually bring clouds and rain?","Air rises, cools, and condenses into clouds","Air sinks and warms up","Low pressure pulls cold water out of the ocean","The wind stops completely","In a low, air rises. Rising air cools, vapor condenses, and clouds and precipitation form."],
+["1.2",E75,"#7","A cold front is approaching central Florida. BEFORE it arrives, you would most likely observe:","Falling pressure, warm humid air, south or southwest winds, and a line of storms on radar","Rising pressure, cool dry air, and northwest winds","Clear skies and no change","Snow and freezing rain","KEY CORRECTION: Ahead of a cold front, Florida winds usually blow from the south or southwest (not east), pressure falls, and storms show up on radar."],
+["1.2",E75,"#7","AFTER the cold front passes central Florida, the next day will most likely be:","Cooler and drier, with rising pressure and northwest winds","Hotter and more humid","Stormier, with falling pressure","Foggy, with east winds all week","Behind a cold front, the wind shifts to the northwest, pressure rises, and cooler, drier air moves in."],
+["1.2",E75,"#8","What does weather RADAR mainly show?","Where precipitation is falling and how heavy it is","Cloud cover over the whole planet","Ocean temperature","Air pressure","Radar bounces signals off raindrops to show location, intensity, and movement of precipitation."],
+["1.2",E75,"#8","What does a weather SATELLITE image mainly show?","Clouds and moisture over a large area, viewed from space","Exact rainfall in one town's rain gauge","Underground water levels","Wind speed at ground level only","Satellites show the big picture: cloud cover, cloud-top temperatures, and moisture over huge regions."],
+["1.2",E75,"#9","Use the table. From Day 1 to Day 5, how do sea-surface temperature, humidity, and wind speed change?","All three increase","All three decrease","They stay about the same","Temperature rises but humidity falls","SST 80.6 to 83.3 F, humidity 68 to 87 percent, wind 40 to 120 km/h. All increase.","storm"],
+["1.2",E75,"#9","Use the table. Over the 5 days, air pressure:","Drops from 1008 to 990 hPa","Rises from 990 to 1008 hPa","Stays near 1000 hPa","Goes up, then down","Pressure falls every day, which is a sign of a strengthening low-pressure storm.","storm"],
+["1.2",E75,"#10","Use the table. What does the falling air pressure suggest about the storm?","It is getting stronger","It is weakening","A high-pressure system is forming","It is moving away","Lower central pressure means a stronger storm. As pressure fell to 990 hPa, wind rose to 120 km/h.","storm"],
+["1.2",E75,"#10","Day 5 shows a wind speed of 120 km/h. About how fast is that in mph?","About 75 mph","120 mph","About 190 mph","About 45 mph","KEY CORRECTION: The table is in km/h, not mph. 1 km/h is about 0.62 mph, so 120 km/h is about 75 mph.","storm"],
+["1.2",E75,"#11","Use the table. As air pressure goes DOWN, wind speed:","Goes up","Goes down","Stays the same","Drops to zero","They have an inverse relationship: lower pressure, faster wind.","storm"],
+["1.2",E75,"#11","Which pattern does the table show?","Lower pressure with warmer water, higher humidity, and stronger winds","Lower pressure with cooler water","Higher pressure with stronger winds","No relationship between the variables","Falling pressure goes with rising SST, humidity, and wind speed.","storm"],
+["1.2",E75,"#12","If the trends continue to Day 6, the best prediction is:","Pressure below 990 hPa, wind above 120 km/h, humidity near 90 percent","Pressure 1010 hPa, wind 40 km/h","Pressure 990 hPa, wind 0 km/h","Humidity drops to 50 percent","Continuing trends mean lower pressure, faster wind, and higher humidity, so the storm keeps intensifying.","storm"],
+["1.2",E75,"#12","What would most likely make this storm STOP strengthening?","Moving over land or cooler water","Moving over warmer water","More humidity","Lower air pressure","Land and cool water cut off the warm, moist air that powers the storm."],
+["1.2",E75,"#13","Which two measurements give the strongest evidence that the storm is intensifying?","Falling air pressure and rising wind speed","Day number and humidity","Sea temperature and day number","Humidity and day number","Pressure and wind speed directly measure storm strength.","storm"],
+["1.2",E75,"#13","Scientists rate hurricane strength on the Saffir-Simpson scale using:","Sustained wind speed","Total rainfall","Size of the eye","Ocean depth","Category 1 is 74 to 95 mph, Cat 2 is 96 to 110, Cat 3 is 111 to 129, Cat 4 is 130 to 156, and Cat 5 is 157 mph or more."],
+["1.2",E75,"#13","Day 5 winds are 120 km/h (about 75 mph). What category is this storm?","Category 1 hurricane","Category 3 hurricane","Category 5 hurricane","Tropical depression","KEY CORRECTION: About 75 mph is just over the 74 mph hurricane line, so it is a Category 1 hurricane, not a Category 3.","storm"],
+["1.2",E75,"#14","Which is an example of a PHYSICAL weather model?","A wave tank or wind tunnel that shows how water or air moves","A computer program running equations","An equation for air pressure","A satellite photo of clouds","KEY CORRECTION: A physical model is a hands-on scale model. A satellite photo is an observation, not a model."],
+["1.2",E75,"#14","How are mathematical and computer weather models related?","Computers solve huge numbers of math equations using current data to predict weather","Computer models do not use math","Mathematical models only use photos","They are the same thing as physical models","Mathematical models are equations for how the atmosphere behaves. Computers run those equations on millions of data points."],
+["1.2",E75,"#15","Which model gives more detail about local Florida weather?","A regional model with closely spaced data points","A global model with widely spaced data points","Neither model","A physical model","Closely spaced data points capture small, local features like sea breezes."],
+["1.2",E75,"#15","What is one LIMITATION of a regional model?","It covers a small area, so it can miss systems coming from far away","It has too little local detail","It covers the entire planet","It cannot use any data","Regional models are detailed but narrow. Global models see the big picture but miss local detail."],
+["1.2",E75,"#16","Why do weather forecasts change from day to day?","New observations and model runs provide updated data","Meteorologists just guess","The weather never actually changes","Older data is more accurate","More and newer data improves predictions, so forecasts are updated."],
+["1.2",E75,"#16","Weather forecasts are usually MOST accurate for:","The next 1 to 3 days","One month from now","Next year","Any time; accuracy never changes","Small errors grow over time, so short-range forecasts are the most reliable."],
+
+["1.3",E76,"#17","During hurricane formation, warm ocean water (about 80 F or warmer) provides:","Heat and moisture through evaporation","Cold, dry air","High pressure","Salt for the clouds","Warm water evaporates, adding moisture and energy to the air above it."],
+["1.3",E76,"#17","Which sequence best describes how a hurricane forms?","Warm water evaporates, moist air rises by convection, vapor condenses and releases heat, pressure drops","Cold air sinks, pressure rises, clouds clear","Snow melts, rivers flow, storms form","Wind stops, air sinks, rain stops","The hydrosphere supplies heat and moisture; the atmosphere lifts it. Released latent heat lowers pressure and strengthens the storm."],
+["1.3",E76,"#18","Why does a hurricane weaken after it moves over land?","It loses its supply of warm, moist air","Land is warmer than water","Mountains add more moisture","Air pressure drops over land","No warm ocean means no fuel. Friction from land also slows the winds."],
+["1.3",E76,"#18","Hurricanes strengthen over warm water because:","More evaporation adds moisture and latent heat energy","Warm water raises air pressure","Warm water stops the wind","Warm water has less salt","Cooler water means less evaporation and less energy."],
+["1.3",E76,"#19","As a hurricane's central pressure drops, its wind speed increases because:","A bigger pressure difference makes air rush faster from high to low pressure","Low pressure makes the air heavier","Cold air stops moving","The eye gets larger","Wind is air moving from high toward low pressure. A steeper difference means faster wind."],
+["1.3",E76,"#19","Wind always blows from:","High pressure toward low pressure","Low pressure toward high pressure","East to west only","Land to water only","Air moves from areas of high pressure to areas of low pressure."],
+["1.3",E76,"#20","Atlantic hurricanes usually form:","Over warm tropical ocean, about 5 to 20 degrees from the equator","Exactly on the equator","Over cold polar water","Over desert land","KEY NOTE: Hurricanes need the Coriolis effect to spin, and it is zero at the equator, so they form a bit north or south of it."],
+["1.3",E76,"#20","In the Northern Hemisphere, winds around a LOW-pressure system spin:","Counterclockwise","Clockwise","They do not spin","Straight up only","Lows spin counterclockwise and highs spin clockwise. Hurricanes are steered around the edges of high-pressure systems."],
+["1.3",E76,"#20","Which extra information would MOST improve a hurricane track prediction?","Upper-level wind (steering current) data","The Moon phase","The population of nearby cities","The number of beaches","Steering winds and the positions of highs and lows push the hurricane along its path."],
+["1.3",E78,"#21","When the Sun, Earth, and Moon are lined up (new or full moon), we get:","Spring tides: the highest high tides and lowest low tides","Neap tides: the smallest tidal range","No tides at all","Only low tides","The Sun's and Moon's gravity combine, making the biggest tidal range."],
+["1.3",E78,"#21","When the Moon is at a 90-degree angle to the Sun (quarter moon), we get:","Neap tides: the smallest difference between high and low tide","Spring tides","The highest storm surge","No tides at all","The Sun's and Moon's pulls partly cancel out, so high and low tides are close to equal."],
+["1.3",E78,"#22","Why is storm surge more dangerous during a spring tide or high tide?","Sea level is already higher, so surge water pushes farther inland","Spring tides stop the wind","Spring tides lower sea level","The Moon makes the hurricane stronger","The surge is added on top of an already high tide."],
+["1.3",E78,"#22","Storm surge is:","A rise of seawater pushed onshore by a storm's winds","Heavy rain from a storm","A tornado over water","Another name for a spring tide","Strong winds and low pressure pile ocean water onto the coast."],
+["1.3",E78,"#23","A Category 4 hurricane hits a waterlogged Florida coast during a spring tide. The biggest danger is:","Extreme flooding from storm surge plus rain that cannot soak in","Drought","Snow","Only small sinkholes","Saturated ground cannot absorb rain, and surge on a spring tide reaches very far inland."],
+["1.3",E78,"#23","Which is the best set of actions for residents in this situation?","Evacuate early, secure property, and prepare supplies","Wait until water reaches the door","Go to the beach to watch","Open all the windows","Leave early. Most hurricane deaths come from water, not wind."],
+["1.3",E76,"#24","Which evidence would best SUPPORT the claim that warmer seas lead to stronger hurricanes?","Historical records showing storms strengthened most over the warmest water","A damage report from one town","A photo of a beach","The storm's name","Good evidence compares sea-surface temperature with storm strength over many storms."],
+["1.3",E76,"#24","Which evidence is LEAST useful for testing whether warmer seas make hurricanes more intense?","Property damage costs","Sea-surface temperature data","Satellite images of storm growth","Historical wind-speed records","KEY NOTE: Damage costs depend on where people live and build, not just storm strength. SST, wind, and pressure data are stronger evidence."],
+["1.3",E76,"#25","Why do scientists use multiple data sources to study hurricanes?","Each source fills gaps the others miss, giving a more complete and reliable picture","One source is always enough","It makes the data more confusing","Because satellites do not work","Historical records, stations, satellites, and models each cover different blind spots."],
+["1.3",E76,"#25","Which data source is best for seeing a hurricane's whole size and shape?","Satellite images","A thermometer in a backyard","A rain gauge","Old newspapers","Satellites see the entire storm from above."],
+["1.3",E76,"#26","Which statement is an OBSERVATION?","Radar shows bands of heavy rain spinning around an eye","The storm will hit Tampa tomorrow","The storm will get stronger tonight","It formed because the water was warm","An observation is something directly measured or seen."],
+["1.3",E76,"#26","Which statement is an INFERENCE?","Because pressure keeps dropping, the storm will probably get stronger","The pressure reading is 990 hPa","Wind was measured at 120 km/h","The clouds are spinning","An inference is a conclusion or prediction based on observations."],
+
+["1.4",E62,"#27","Rainwater becomes slightly acidic when it:","Absorbs carbon dioxide, forming weak carbonic acid","Absorbs oxygen","Mixes with salt","Freezes","CO2 + water makes carbonic acid, which slowly dissolves limestone."],
+["1.4",E62,"#27","Over time, acidic groundwater dissolving limestone creates:","Caves, which can collapse to form sinkholes","Mountains","Volcanoes","Sand dunes","Dissolution hollows out caves. If the roof gets too thin, it collapses into a sinkhole."],
+["1.4",E62,"#28","Florida's limestone formed mostly from:","Shells and skeletons of marine organisms in shallow seas","Cooled lava","Glacier deposits","Desert sand","Calcium carbonate shells piled up on the seafloor and were compacted into limestone."],
+["1.4",E62,"#28","Why is limestone found beneath most of Florida?","Florida was covered by shallow seas for millions of years","Florida had many volcanoes","Glaciers carried it south","People brought it in","Long periods under warm, shallow seas built thick limestone layers."],
+["1.4",E62,"#29","Which path does rainwater take to reach the Floridan Aquifer?","Precipitation, then infiltration into soil, then down through porous limestone into the aquifer","Precipitation, then evaporation, then the aquifer","Precipitation, then runoff to the ocean, then the aquifer","Condensation, then transpiration, then the aquifer","KEY CORRECTION: Water reaches the aquifer by infiltration (soaking in), not runoff. Runoff only helps if it drains into a sinkhole."],
+["1.4",E62,"#29","Limestone makes a good aquifer because it:","Has many pores and cracks that hold and move water","Is waterproof","Is very hot","Is made of clay","Porous, cracked limestone stores and moves huge amounts of groundwater."],
+["1.4",E64,"#30","How can heavy groundwater pumping cause sinkholes?","Water that helped support cave roofs is removed, so the ground can collapse","It adds weight to the ground","It makes limestone grow","It raises the water table","Groundwater helps hold up underground cavities. Lowering it removes that support."],
+["1.4",E64,"#30","Which activity is LEAST likely to increase sinkhole risk?","Planting native vegetation","A long drought","Heavy groundwater pumping","Heavy construction adding weight","Drought, pumping, and construction all stress the ground. Native plants do not."],
+["1.4",E64,"#31","Before building homes on limestone with frequent sinkholes, a company should first investigate:","Underground cavities and changes in the water table","Paint colors","Nearby restaurants","The Moon phase","Scientific data about caves and groundwater shows whether the site is safe."],
+["1.4",E64,"#31","Which tools could detect hidden caves under a building site?","Ground-penetrating radar and test borings","A thermometer","A rain gauge","An anemometer","Radar and drilling samples reveal empty spaces in the bedrock."],
+["1.4",E64,"#32","Which data should officials use when deciding on a building permit in a karst region?","Sinkhole maps, geologic bedrock maps, and groundwater data","Road maps only","The weekly weather forecast","Population maps only","Use geologic, sinkhole, topographic, and groundwater data to judge the risk."],
+["1.4",E64,"#32","If scientific data shows many caves and sinkholes under a site, the city should:","Deny the permit or require extra engineering","Approve it quickly","Ignore the data","Pump out more groundwater","Evidence should guide the decision to protect people and property."],
+
+["1.5",E73,"Spheres table","Glaciers, sea ice, and snow on mountaintops are part of the:","Cryosphere","Geosphere","Biosphere","Atmosphere","The cryosphere is all of Earth's frozen water."],
+["1.5",E73,"Spheres table","Earth's atmosphere is made mostly of:","About 78 percent nitrogen and 21 percent oxygen","About 78 percent oxygen and 21 percent nitrogen","Mostly carbon dioxide","Mostly water vapor","KEY NOTE: The key says 80/20. The more exact values are 78 percent nitrogen and 21 percent oxygen, plus about 1 percent argon and other gases."],
+["1.5",E73,"Spheres table","Rocks, soil, sand, and Earth's interior belong to the:","Geosphere","Hydrosphere","Biosphere","Cryosphere","The geosphere is the solid Earth."],
+["1.5",E73,"#33","Which is an example of the geosphere changing the atmosphere?","A volcano erupting ash and gases into the air","Fish swimming in a reef","Rain falling on soil","Plants growing roots","Volcanic material moves from the geosphere into the atmosphere."],
+["1.5",E73,"#33","Plants taking in CO2 from the air for photosynthesis is an interaction between the:","Atmosphere and biosphere","Geosphere and cryosphere","Hydrosphere and geosphere","Cryosphere and atmosphere","Carbon moves from the air (atmosphere) into living things (biosphere)."],
+["1.5",E73,"#34","A storm moves sand from the beach to an offshore bar. The sand is part of the:","Geosphere","Hydrosphere","Atmosphere","Cryosphere","Sand is broken-down rock, so it belongs to the geosphere."],
+["1.5",E73,"#34","Which spheres CAUSED the sand to move?","Atmosphere (wind) and hydrosphere (waves)","Biosphere and geosphere","Cryosphere only","Geosphere only","Storm winds build waves, and the waves carry the sand."],
+["1.5",P104,"Heat table","Hot sand burning your feet is an example of:","Conduction","Radiation","Convection","Condensation","Conduction is heat moving through direct contact, from hot to cold."],
+["1.5",P104,"Heat table","Energy from the Sun reaches Earth through space by:","Radiation","Conduction","Convection","Erosion","Radiation travels as electromagnetic waves and needs no matter."],
+["1.5",P104,"#35","The Sun heats the ground, the ground heats the air touching it, and the warm air rises. In order, these are:","Radiation, conduction, convection","Conduction, radiation, convection","Convection, conduction, radiation","Radiation, convection, conduction","Waves from the Sun, then contact heating, then rising fluid motion."],
+["1.5",P104,"#35","Which type of heat transfer needs NO matter to travel through?","Radiation","Conduction","Convection","All of them need matter","Radiation crosses the vacuum of space."],
+["1.5",P104,"#36","During a thunderstorm, convection causes:","Warm, moist air to rise, cool, and form towering clouds","Cold air to rise","The air to stop moving","Clouds to sink to the ground","Warm air rises, cool air sinks, and the circulation builds storm clouds."],
+["1.5",P104,"#36","Latent heat released during condensation makes storm air:","Warmer, so it rises even faster","Colder, so it sinks","Drier","Heavier","Released heat keeps the rising air warmer than its surroundings, powering the storm."],
+["1.5",P104,"#37","On a sunny afternoon, inland Plant City is usually warmer than Clearwater Beach because:","Land heats up faster than water","Water heats up faster than land","Plant City is closer to the equator","Clearwater gets less sunlight","Water has a high specific heat, so it warms slowly. Land heats quickly."],
+["1.5",P104,"#37","A sea breeze forms when:","Warm air over land rises and cooler ocean air moves in to replace it","Cool air over land sinks and moves out to sea","The ocean is warmer than the land in the afternoon","The Moon's gravity pulls the air","This convection loop brings cooler air to the coast in the afternoon."],
+["1.5",E73,"#38","After a storm, sand from the beach ends up in an offshore sandbar. This shows:","The hydrosphere (waves) moving part of the geosphere (sand)","The biosphere building the sandbar","The atmosphere freezing the sand","The cryosphere melting the dune","Storm waves erode the beach and deposit the sand offshore."],
+["1.5",E73,"#38","Waves removing sand from a beach and dunes is called:","Coastal erosion","Condensation","Transpiration","Infiltration","Erosion is the removal and movement of sediment."],
+
+["2.1",E72,"#39","What mainly drives SURFACE ocean currents?","Global winds","Salinity differences deep underwater","Earthquakes","The Moon only","Wind dragging across the water pushes surface currents."],
+["2.1",E72,"#39","Because of Earth's rotation (the Coriolis effect), Northern Hemisphere currents curve to the:","Right, making clockwise gyres","Left, making counterclockwise gyres","They travel in straight lines","They stop at the equator","Coriolis deflects to the right in the north and to the left in the south. Continents block and redirect currents."],
+["2.1",E72,"#40","Which water is most likely to sink and form a deep current?","Cold, very salty water","Warm, fresh water","Warm water near the equator","River water flowing into the sea","Cold, salty water is the most dense, so it sinks."],
+["2.1",E72,"#40","Ocean water sinks when it becomes:","More dense","Less dense","Warmer","Less salty","Colder and saltier water is denser."],
+["2.1",E72,"#41","Thermohaline circulation is driven by differences in:","Temperature and salinity, which change density","Wind and tides","Moon phases","Sunlight and clouds","Thermo means heat and haline means salt."],
+["2.1",E72,"#41","The global conveyor belt (thermohaline circulation) helps regulate climate by:","Moving heat from the equator toward the poles","Stopping all ocean movement","Adding salt to the atmosphere","Making every ocean the same temperature","This slow global current redistributes heat around the planet."],
+["2.1",E72,"#42","A coast next to a WARM ocean current tends to have:","A warmer, often wetter climate","A colder, drier climate","No climate effect","More snow","Warm water heats the air above it and adds moisture."],
+["2.1",E72,"#42","Cold currents, like the Canary or Peru Current, tend to make nearby coasts:","Cooler and drier","Warmer and wetter","Hotter","Get more hurricanes","Cold water cools the air and reduces evaporation."],
+["2.1",E72,"#43","Two coastal cities at the same latitude have different climates. Which best explains this?","One is next to a warm current and the other is next to a cold current","They get different amounts of sunlight because of latitude","Moon phases","They are in different time zones","Same latitude means similar sunlight, so the currents make the difference."],
+["2.1",E72,"#43","Western Europe is milder than eastern Canada at the same latitude mainly because of:","The warm Gulf Stream and North Atlantic Drift","The cold Canary Current","The Peru Current","Higher elevation","The Gulf Stream carries tropical heat across the Atlantic."],
+["2.1",E72,"#44","On the current map, City A (U.S. southeast coast) is beside the Gulf Stream, and City B (near Portugal and North Africa) is beside the Canary Current. Which is likely warmer?","City A, because the Gulf Stream carries warm water north from the tropics","City B, because the Canary Current is warm","They are the same","City B, because it is closer to Africa","Warm current near A; cold Canary Current near B."],
+["2.1",E72,"#44","On the map, the Canary Current flows:","South along the coast of Africa as a cold current","North from the equator as a warm current","East as a warm current","West across the Pacific","It brings cooler water from the north down along Portugal and northwest Africa."],
+
+["2.2",E74,"Factors table","Places far from the equator are colder mainly because:","Earth's curved surface spreads the same sunlight over a larger area","Earth's tilt puts the poles farther from the Sun","They are higher in elevation","They are surrounded by more ocean","KEY CORRECTION: The key says tilt. Tilt causes SEASONS. Latitude matters because sunlight hits the curved Earth at a lower angle near the poles."],
+["2.2",E74,"Factors table","The rain shadow effect causes:","A rainy windward side and a dry leeward side of a mountain","A dry windward side and a rainy leeward side","Equal rain on both sides","No rain on either side","Air rises up the windward side and drops its rain. Dry air sinks down the other side."],
+["2.2",E74,"Factors table","Ocean currents affect coastal climate because:","They carry warm or cold water that heats or cools the air above it","Tides pull the air","They change Earth's tilt","They block sunlight","KEY CORRECTION: The key mentions tidal forces. Currents matter because of the heat they carry, not tides."],
+["2.2",E74,"#45","As elevation increases, temperature usually:","Decreases","Increases","Stays the same","Doubles","Higher up, the air is thinner and holds less heat, so it is cooler."],
+["2.2",E74,"#45","Why can a mountain near the equator have snow on top?","High elevation has thin air that holds less heat","It is closer to the Sun","Its latitude is high","Ocean currents freeze it","Elevation can override latitude."],
+["2.2",E74,"#46","Two places at the same latitude can have different climates because of:","Elevation, ocean currents, distance from water, and mountains","Only latitude","Different time zones","The Moon","Many factors besides latitude shape climate."],
+["2.2",E74,"#46","A city on the leeward (downwind) side of a mountain range is likely to be:","Dry","Very rainy","Snowy all year","Humid and tropical","It sits in the rain shadow."],
+["2.2",E74,"#47","City A: 20 m elevation, 5 km from ocean. City B: 2000 m elevation, 400 km inland. Which likely has the LOWER average temperature?","City B","City A","They are the same","It cannot be predicted","Higher elevation means cooler temperatures, and being far inland means no moderating ocean."],
+["2.2",E74,"#47","Which two climate factors best explain why City B is colder?","Higher elevation and distance from the ocean","Latitude and time zone","Ocean current and the Moon","Population and roads","Both cities are at a similar latitude, so elevation and distance from water make the difference."],
+["2.2",E74,"#48","Compared with inland cities, coastal cities usually have:","Milder winters and cooler summers","Hotter summers and colder winters","Exactly the same temperatures","No seasons at all","The ocean moderates temperatures."],
+["2.2",E74,"#48","Water moderates nearby temperatures because it has a high:","Specific heat, so it heats and cools slowly","Density","Salinity","Albedo","Water takes a lot of energy to change temperature."],
+["2.2",E74,"#49","Which statement describes CLIMATE?","Tampa's average July high over 30 years is about 90 F","It is raining in Tampa right now","Tomorrow will be 85 F","A cold front passed last night","Climate is the long-term average, usually over 30 years or more."],
+["2.2",E74,"#49","Weather is:","Atmospheric conditions at a certain place and time","Average conditions over 30 or more years","Only the temperature","The same thing as climate","Weather is short-term; climate is the long-term pattern."],
+["2.2",E77,"#50","Which is an EXTERNAL (astronomical) climate driver?","Changes in Earth's orbit","A volcanic eruption","A change in ocean circulation","An increase in greenhouse gases","External drivers come from space: orbital variation and changes in solar output."],
+["2.2",E77,"#50","Which is an INTERNAL Earth-system climate driver?","A volcanic eruption","A change in the Sun's energy output","Changes in Earth's orbit","Changes in Earth's axial tilt","Internal drivers include volcanoes, ocean circulation, and greenhouse gases."],
+
+["2.3",E71,"Carbon a","According to the carbon cycle diagram, how does CO2 from the atmosphere enter the ocean?","It dissolves into seawater (and in rain) at the surface","Combustion","Respiration","Volcanic eruption","CO2 dissolves into ocean water where air and sea meet."],
+["2.3",E71,"Carbon b","As the ocean absorbs more CO2, the water becomes:","More acidic, making it harder for corals and shellfish to build shells","More basic, helping shells grow","Saltier","Fresher","Dissolved CO2 forms carbonic acid. This is called ocean acidification."],
+["2.3",E71,"Carbon c","Carbon stored in fossil fuels moves into the atmosphere mainly through:","Combustion (burning)","Photosynthesis","Dissolving in seawater","Burial","Burning coal, oil, and gas releases stored carbon as CO2."],
+["2.3",E71,"Carbon c","Chemical weathering of limestone moves carbon into:","Groundwater and surface water as dissolved carbon","Plants directly","Outer space","New fossil fuels right away","Slightly acidic water dissolves limestone and carries the carbon away in solution."],
+["2.3",E71,"Carbon d","Phytoplankton help cycle carbon in the ocean by:","Using CO2 for photosynthesis, then carrying carbon to the seafloor when they die","Burning fuel and releasing CO2","Making the ocean saltier","Forming volcanoes","They take in CO2 near the surface. Some of that carbon sinks and gets buried."],
+["2.3",E71,"#51","Which two processes RELEASE carbon into the atmosphere?","Respiration and combustion","Photosynthesis and burial","Photosynthesis and respiration","Burial and shell building","Both turn stored carbon back into CO2."],
+["2.3",E71,"#51","Which two processes STORE carbon?","Photosynthesis and burial (rock and fossil-fuel formation)","Combustion and respiration","Volcanoes and burning","Decomposition and combustion","They pull carbon out of the air and lock it away."],
+["2.3",E71,"#52","Marine organisms help form limestone by:","Building calcium carbonate shells that pile up, get buried, and are compacted","Eating rocks","Breathing out limestone","Melting sand","Shells and skeletons become limestone over millions of years."],
+["2.3",E71,"#52","Limestone is an important long-term carbon:","Sink, storing carbon for millions of years","Source that releases carbon quickly","Layer of the atmosphere","Fuel for cars","Limestone locks up enormous amounts of carbon. Weathering slowly releases it into water."],
+["2.3",E71,"#53","Increasing atmospheric CO2 is expected to:","Raise global temperatures by trapping more heat","Cool the planet","Have no effect","Lower sea level","CO2 is a greenhouse gas."],
+["2.3",E71,"#53","As the ocean takes up more CO2, corals and shellfish:","Struggle to build calcium carbonate shells and skeletons","Grow thicker shells","Are not affected","Move onto land","More acidic water makes shell building harder."],
+["2.3",E71,"#54","A carbon SINK is something that:","Absorbs and stores more carbon than it releases","Releases more carbon than it absorbs","Burns fuel","Contains no carbon","Examples include forests, oceans, and limestone."],
+["2.3",E71,"#54","Which pair are BOTH carbon sources?","Burning fossil fuels and volcanic eruptions","Forests and oceans","Limestone and forests","Phytoplankton and soil","Sources release more carbon than they store."],
+
+["2.4",L151,"Proxy table","Tree rings reveal past climate because:","Wide rings form in warm, wet years and narrow rings form in dry or cold years","Trees count their own leaves","Bark changes color each year","Taller trees mean warmer years","Each ring is one year of growth."],
+["2.4",L151,"Proxy table","A LIMITATION of tree rings as climate evidence is that they:","Only go back a few thousand years and only where trees grow","Go back millions of years","Cover the whole planet evenly","Measure CO2 directly","Ice cores and sediments reach much farther back in time."],
+["2.4",L151,"Proxy table","Ocean or lake sediment layers reveal past climate through:","Pollen, tiny fossils, and chemistry in each layer","The color of the water today","The number of fish living there now","Tide heights","Each layer records conditions from the time it was deposited."],
+["2.4",L151,"#55","Which is an OBSERVATION from a proxy record?","An ice core layer contains 190 ppm of CO2","Earth was in an ice age at that time","Glaciers spread because CO2 was low","The climate was colder because of the orbit","An observation is the measurement itself."],
+["2.4",L151,"#55","Which is an INFERENCE about past climate?","Narrow tree rings mean those years were probably dry","This tree has 120 rings","A sediment layer is 2 cm thick","The fossil is a palm leaf","An inference interprets what the measurement means."],
+["2.4",L151,"#56","Why are proxy records from many locations stronger evidence than one local record?","They show whether a change was global, not just local","One location is always wrong","More records cost less","They always agree automatically","Matching records from around the world rule out local causes."],
+["2.4",L151,"#56","If ice cores from Antarctica AND Greenland both show cooling at the same time, scientists can be more confident the cooling was:","Widespread or global","Only local to Antarctica","Caused by one volcano in Greenland","A measurement error","Two distant records agreeing is strong evidence."],
+["2.4",L151,"#57","Air bubbles trapped in ice cores tell scientists about:","Past atmospheric gases like CO2","Past ocean depth","Earthquakes","Sunspots only","The bubbles are samples of ancient air."],
+["2.4",L151,"#57","Ice cores show that during cold glacial periods, CO2 levels were:","Lower, around 180 to 200 ppm","Higher than today","The same as today","Zero","Low CO2 matches cold periods; higher CO2 matches warm interglacials."],
+["2.4",L151,"#58","Which orbital cycle changes Earth's tilt between about 22 and 24.5 degrees roughly every 41,000 years?","Axial tilt (obliquity)","Eccentricity (orbit shape)","Precession (axis wobble)","Daily rotation","More tilt means stronger seasons."],
+["2.4",L151,"#58","On the Milankovitch graph, which cycle repeats about every 100,000 years?","Eccentricity (orbit shape)","Axial tilt","Precession","Rotation","The orbit slowly shifts from more circular to more elliptical."],
+["2.4",L151,"#58","Changes in Earth's orbit affect climate by:","Changing how much sunlight reaches different latitudes and seasons","Changing the size of the Sun","Adding CO2 to the air","Making days 30 hours long","Milankovitch cycles shift the amount and distribution of solar energy, helping trigger ice ages."],
+["2.4",L151,"#59","Major volcanic eruptions can cool Earth for a year or two because:","Ash and sulfur particles high in the atmosphere reflect sunlight","Lava cools the ocean","Volcanoes release only oxygen","Eruptions push Earth farther from the Sun","Less sunlight reaches the surface."],
+["2.4",L151,"#59","Why is volcanic cooling only SHORT-term?","The particles settle or wash out of the atmosphere within a few years","Volcanoes erupt every day","The Sun gets hotter afterward","The ocean absorbs the ash instantly","Once the aerosols clear, normal sunlight returns."],
+["2.4",L151,"#60","Fossils of tropical plants are found in a region that is now cold and covered in glaciers. The best inference is:","The region once had a much warmer climate, or was once closer to the equator","Plants can grow inside ice","People planted the fossils","The region has always been cold","The fossils are evidence of a past warm climate (or plate movement)."],
+["2.4",L151,"#60","Which evidence would STRENGTHEN that inference?","Other warm-climate fossils and rock layers of the same age","Another photo of the same fossil","Today's weather report","A tree ring from a living tree","Independent evidence from the same time period supports the inference."],
+["2.4",L151,"#61","On the CO2 and temperature graph, how are the two related?","They rise and fall together (positive correlation)","When CO2 goes up, temperature goes down","There is no relationship","Temperature stays constant","Peaks line up in warm interglacials and dips line up in glacials."],
+["2.4",L151,"#61","Why doesn't this correlation alone PROVE that CO2 caused the temperature changes?","Another factor (like orbital changes) could affect both, so more evidence is needed","Correlation always proves causation","The graph must be wrong","CO2 cannot be measured","Correlation shows a pattern; causation needs mechanisms and more evidence."],
+["2.4",L151,"#62","To confirm an ancient global warming event, the BEST study would:","Compare several proxy types (ice cores, sediments, fossils) from many places around the world","Study one tree in one town","Look at this year's weather","Use a single fossil","Several types of evidence plus wide geographic coverage make the strongest test."],
+["2.4",L151,"#62","Which pattern would SUPPORT an ancient global warming event?","Warm-climate fossils and chemical signs of warming at the same time in many places","Warming at only one location","Different ages at every location","Colder layers everywhere","A matching signal at the same time worldwide supports a global event."]
+];
+
+/* ===== UTIL ===== */
+function $(id){ return document.getElementById(id); }
+function show(id){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport"]; for(var i=0;i<a.length;i++){ $(a[i]).style.display = (a[i]===id)?"block":"none"; } if(id!=="scrGame"){ $(id).scrollTop=0; } }
+function tap(el, fn){ var used=false, sx=0, sy=0, mv=false; el.addEventListener("touchstart", function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; mv=false; }, false); el.addEventListener("touchmove", function(e){ var t=e.touches[0]; if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10) mv=true; }, false); el.addEventListener("touchend", function(e){ used=true; if(mv) return; e.preventDefault(); au(); fn(e); }, false); el.addEventListener("click", function(e){ if(used){ used=false; return; } au(); fn(e); }, false); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function mmss(s){ s=Math.max(0,Math.ceil(s)); var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
+function secName(id){ for(var i=0;i<SECS.length;i++){ if(SECS[i].id===id) return SECS[i].name; } return id; }
+
+/* ===== AUDIO ===== */
+var AC=null;
+function au(){ if(!AC){ try{ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){} } if(AC && AC.state==="suspended"){ try{ AC.resume(); }catch(e){} } }
+function tone(f,d,type,vol,f2,delay){ if(!AC) return; try{ var t=AC.currentTime+(delay||0); var o=AC.createOscillator(), g=AC.createGain(); o.type=type||"square"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(vol||0.12,t); g.gain.exponentialRampToValueAtTime(0.0008,t+d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+0.02); }catch(e){} }
+var NB=null;
+function noise(d,vol,hp){ if(!AC) return; try{ if(!NB){ NB=AC.createBuffer(1,AC.sampleRate*0.6,AC.sampleRate); var ch=NB.getChannelData(0); for(var i=0;i<ch.length;i++) ch[i]=Math.random()*2-1; } var s=AC.createBufferSource(); s.buffer=NB; var f=AC.createBiquadFilter(); f.type="highpass"; f.frequency.value=hp||800; var g=AC.createGain(); var t=AC.currentTime; g.gain.setValueAtTime(vol||0.2,t); g.gain.exponentialRampToValueAtTime(0.001,t+d); s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t+d+0.02); }catch(e){} }
+var SFX={
+ right:function(){ tone(660,0.12,"square",0.1); tone(990,0.18,"square",0.1,null,0.1); },
+ wrong:function(){ tone(220,0.35,"sawtooth",0.1,110); },
+ click:function(){ tone(520,0.05,"square",0.05); },
+ slice:function(){ noise(0.12,0.18,2500); tone(900,0.08,"triangle",0.05,1500); },
+ chop:function(){ noise(0.06,0.25,400); tone(180,0.06,"square",0.06,90); },
+ shot:function(){ noise(0.15,0.3,300); },
+ ping:function(){ tone(1400,0.12,"triangle",0.1,2000); },
+ splat:function(){ noise(0.1,0.25,600); tone(140,0.1,"sine",0.12,70); },
+ gem:function(){ tone(1200,0.08,"sine",0.1); tone(1800,0.12,"sine",0.08,null,0.06); },
+ boom:function(){ noise(0.5,0.35,80); tone(90,0.4,"sawtooth",0.12,40); },
+ bad:function(){ tone(300,0.25,"square",0.1,120); },
+ end:function(){ tone(523,0.12,"square",0.09); tone(659,0.12,"square",0.09,null,0.12); tone(784,0.25,"square",0.09,null,0.24); }
+};
+
+/* ===== STATE ===== */
+var ST = { name:"", per:0, mins:10, secs:{}, score:0, quizPts:0, gamePts:0, right:0, wrong:0, round:0, inRound:0, roundRight:0, timeLeft:0, timeUp:false, used:{}, retry:[], qCount:0, secStats:{}, missed:[], games:[], timer:null, cur:null, answered:false, quitArm:0 };
+for(var si=0;si<SECS.length;si++){ ST.secs[SECS[si].id]=true; }
+
+/* ===== TITLE ===== */
+function buildTitle(){
+  var pg=$("perGrid"); pg.innerHTML="";
+  for(var p=1;p<=8;p++){ (function(p){ var d=document.createElement("div"); d.className="pill"; d.textContent=p; d.id="per"+p; tap(d,function(){ ST.per=p; for(var k=1;k<=8;k++){ $("per"+k).className="pill"+(k===p?" on":""); } SFX.click(); checkStart(); }); pg.appendChild(d); })(p); }
+  var tg=$("timeGrid"); tg.innerHTML=""; var tm=[5,10,15,20];
+  for(var i=0;i<tm.length;i++){ (function(m){ var d=document.createElement("div"); d.className="pill"+(m===ST.mins?" on":""); d.textContent=m+" min"; d.id="tm"+m; tap(d,function(){ ST.mins=m; for(var k=0;k<tm.length;k++){ $("tm"+tm[k]).className="pill"+(tm[k]===m?" on":""); } SFX.click(); }); tg.appendChild(d); })(tm[i]); }
+  drawSecList();
+  tap($("selAll"),function(){ setSecs(0); });
+  tap($("selU1"),function(){ setSecs(1); });
+  tap($("selU2"),function(){ setSecs(2); });
+  $("inName").addEventListener("input", checkStart, false);
+  tap($("btnStart"), startSession);
+  tap($("btnHof"), showHof);
+  tap($("btnHof2"), showHof);
+  tap($("btnAgain"), function(){ show("scrTitle"); });
+  tap($("btnNext"), nextStep);
+  tap($("btnQuit"), quitTap);
+}
+function setSecs(u){ for(var i=0;i<SECS.length;i++){ ST.secs[SECS[i].id] = (u===0 || SECS[i].u===u); } SFX.click(); drawSecList(); checkStart(); }
+function drawSecList(){
+  var box=$("secList"); box.innerHTML="";
+  for(var i=0;i<SECS.length;i++){ (function(s){ var d=document.createElement("div"); var on=ST.secs[s.id]; d.className="sec"+(on?" on":""); d.innerHTML='<div class="chk">'+(on?"&#10003;":"")+'</div><span class="secid">'+s.id+'</span>'+esc(s.name); tap(d,function(){ ST.secs[s.id]=!ST.secs[s.id]; SFX.click(); drawSecList(); checkStart(); }); box.appendChild(d); })(SECS[i]); }
+}
+function anySec(){ for(var k in ST.secs){ if(ST.secs[k]) return true; } return false; }
+function checkStart(){ var ok = $("inName").value.replace(/\s/g,"").length>=2 && ST.per>0 && anySec(); $("btnStart").className="btn"+(ok?"":" dis"); return ok; }
+
+/* ===== SESSION ===== */
+function histKey(){ return "essrev_hist_"+ST.name.toLowerCase().replace(/[^a-z0-9]/g,"")+"_"+ST.per; }
+function startSession(){
+  if(!checkStart()) return;
+  try{ $("inName").blur(); }catch(e){}
+  ST.name=$("inName").value.replace(/^\s+|\s+$/g,"");
+  ST.score=0; ST.quizPts=0; ST.gamePts=0; ST.right=0; ST.wrong=0; ST.round=1; ST.inRound=0; ST.roundRight=0; ST.used={}; ST.retry=[]; ST.qCount=0; ST.secStats={}; ST.missed=[]; ST.games=[]; ST.timeUp=false; ST.quitArm=0; ST.roundRes=[];
+  ST.hist=lsGet(histKey(),{});
+  ST.timeLeft=ST.mins*60; ST.start=new Date();
+  if(ST.timer) clearInterval(ST.timer);
+  ST.timer=setInterval(tick,1000);
+  SFX.end();
+  showQuestion();
+}
+function tick(){
+  if(ST.timeUp) return;
+  ST.timeLeft-=1;
+  if(ST.timeLeft<=0){ ST.timeLeft=0; ST.timeUp=true; }
+  updTop();
+}
+function updTop(){
+  var t=mmss(ST.timeLeft)+(ST.timeUp?" UP":"");
+  $("qTime").textContent=t; $("pTime").textContent=t;
+  $("qScore").textContent=ST.score; $("pScore").textContent=ST.score;
+  $("qRound").textContent="Round "+ST.round; $("pRound").textContent="Round "+ST.round;
+}
+
+/* ===== QUESTION PICKING ===== */
+function secMiss(id){
+  var h=ST.hist[id]||{r:0,w:0}, s=ST.secStats[id]||{r:0,w:0};
+  var r=h.r+s.r, w=h.w+s.w;
+  return (w+1)/(r+w+2);
+}
+function pickQ(){
+  ST.qCount++;
+  for(var i=0;i<ST.retry.length;i++){ if(ST.retry[i].due<=ST.qCount){ var idx=ST.retry[i].i; ST.retry.splice(i,1); return idx; } }
+  var pool=[], k;
+  for(k=0;k<QB.length;k++){ if(ST.secs[QB[k][0]] && !ST.used[k]) pool.push(k); }
+  if(pool.length===0){ ST.used={}; for(k=0;k<QB.length;k++){ if(ST.secs[QB[k][0]]) pool.push(k); } }
+  var tot=0, w=[];
+  for(k=0;k<pool.length;k++){ var ww=0.4+secMiss(QB[pool[k]][0])*3; w.push(ww); tot+=ww; }
+  var r=Math.random()*tot;
+  for(k=0;k<pool.length;k++){ r-=w[k]; if(r<=0) break; }
+  if(k>=pool.length) k=pool.length-1;
+  ST.used[pool[k]]=true;
+  return pool[k];
+}
+var STORM='<table class="dt"><tr><th>Day</th><th>Sea Surface Temp (F)</th><th>Air Pressure (hPa)</th><th>Wind (km/h)</th><th>Humidity (%)</th></tr><tr><td>1</td><td>80.6</td><td>1008</td><td>40</td><td>68</td></tr><tr><td>2</td><td>81.5</td><td>1005</td><td>60</td><td>72</td></tr><tr><td>3</td><td>82.4</td><td>1002</td><td>80</td><td>77</td></tr><tr><td>4</td><td>82.8</td><td>998</td><td>100</td><td>82</td></tr><tr><td>5</td><td>83.3</td><td>990</td><td>120</td><td>87</td></tr></table>';
+function showQuestion(){
+  show("scrQuiz"); updTop();
+  var qi=pickQ(); var q=QB[qi];
+  ST.cur={i:qi}; ST.answered=false;
+  var dots=""; for(var d=0;d<4;d++){ var c="dot"; if(d<ST.inRound) c+=(ST.roundRes[d]?" r":" w"); else if(d===ST.inRound) c+=" c"; dots+='<div class="'+c+'"></div>'; }
+  $("qDots").innerHTML=dots;
+  $("qChips").innerHTML='<span class="chip c1">'+q[0]+' '+esc(secName(q[0]))+'</span><span class="chip c2">'+q[1]+'</span><span class="chip c3">Packet '+esc(q[2])+'</span>';
+  $("qText").textContent=q[3];
+  $("qTable").innerHTML = (q[9]==="storm")?STORM:"";
+  var opts=shuffle([{t:q[4],ok:true},{t:q[5],ok:false},{t:q[6],ok:false},{t:q[7],ok:false}]);
+  ST.cur.opts=opts;
+  var box=$("qOpts"); box.innerHTML="";
+  var L=["A","B","C","D"];
+  for(var i=0;i<4;i++){ (function(i){ var b=document.createElement("div"); b.className="opt"; b.id="opt"+i; b.innerHTML="<b>"+L[i]+"</b>"+esc(opts[i].t); tap(b,function(){ answer(i); }); box.appendChild(b); })(i); }
+  $("fb").style.display="none"; $("btnNext").style.display="none";
+}
+function answer(i){
+  if(ST.answered) return; ST.answered=true;
+  var q=QB[ST.cur.i], opts=ST.cur.opts, ok=opts[i].ok, ci=0;
+  for(var k=0;k<4;k++){ if(opts[k].ok) ci=k; }
+  for(k=0;k<4;k++){ var el=$("opt"+k); if(k===ci) el.className="opt right"; else if(k===i) el.className="opt wrong"; else el.className="opt dim"; }
+  var ss=ST.secStats[q[0]]||{r:0,w:0};
+  var fb=$("fb");
+  if(ok){ ss.r++; ST.right++; ST.roundRight++; ST.score+=100; ST.quizPts+=100; SFX.right();
+    fb.className="good"; fb.innerHTML='<div class="h">CORRECT! +100</div>'+esc(q[8]);
+  } else { ss.w++; ST.wrong++; SFX.wrong();
+    ST.missed.push(q[2]+" ("+q[0]+")");
+    ST.retry.push({i:ST.cur.i, due:ST.qCount+6});
+    fb.className="bad"; fb.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8]);
+  }
+  ST.secStats[q[0]]=ss;
+  if(!ST.roundRes) ST.roundRes=[];
+  ST.roundRes[ST.inRound]=ok;
+  ST.inRound++;
+  fb.style.display="block";
+  $("btnNext").textContent = ST.timeUp ? "SEE REPORT" : (ST.inRound>=4 ? "BONUS GAME!" : "NEXT QUESTION");
+  $("btnNext").style.display="block";
+  updTop();
+  setTimeout(function(){ var s=$("scrQuiz"); s.scrollTop=s.scrollHeight; },60);
+}
+function nextStep(){
+  if(!ST.answered) return;
+  if(ST.timeUp){ finishSession(); return; }
+  if(ST.inRound>=4){ showPick(); return; }
+  showQuestion();
+}
+function quitTap(){
+  var now=Date.now();
+  if(now-ST.quitArm<2500){ finishSession(); return; }
+  ST.quitArm=now; $("btnQuit").textContent="Tap again to end";
+  setTimeout(function(){ $("btnQuit").textContent="End session"; },2500);
+}
+
+/* ===== GAME PICK ===== */
+var GAMES=[
+ {k:"fruit", n:"FRUIT SLICE", d:"Swipe to slice fruit. Avoid the bombs!"},
+ {k:"veg", n:"VEGGIE CHOP", d:"Swipe through veggies 3 times to dice them. Skip the rotten ones!"},
+ {k:"cans", n:"CAN SHOOTER", d:"Tap to shoot cans. Hit the red center for a bullseye. Don't hit the birds!"},
+ {k:"paint", n:"PAINTBALL RANGE", d:"Tap to splat the masked bad guys. Don't hit the good guys!"},
+ {k:"gems", n:"GEM GRAB", d:"Touch flying gems to collect them. Avoid the spiky mines!"}
+];
+function bonusSecs(){ return 20+ST.roundRight*5; }
+function showPick(){
+  show("scrPick"); updTop();
+  $("pInfo").textContent=ST.roundRight+" of 4 right: "+bonusSecs()+" seconds";
+  var best=lsGet("essrev_best",{});
+  var box=$("gList"); box.innerHTML="";
+  for(var i=0;i<GAMES.length;i++){ (function(g){
+    var d=document.createElement("div"); d.className="gcard";
+    var b=best[g.k];
+    d.innerHTML='<canvas class="gicon" width="116" height="116" id="ic_'+g.k+'"></canvas><div><div class="gname">'+g.n+'</div><div class="gdesc">'+g.d+'</div>'+(b?'<div class="gbest">Best: '+b.s+' by '+esc(b.n)+'</div>':'')+'</div>';
+    tap(d,function(){ SFX.click(); startGame(g.k); });
+    box.appendChild(d);
+  })(GAMES[i]); }
+  for(i=0;i<GAMES.length;i++){ drawIcon(GAMES[i].k); }
+}
+function drawIcon(k){
+  var c=$("ic_"+k); if(!c) return; var x=c.getContext("2d"); x.clearRect(0,0,116,116);
+  x.save(); x.translate(58,58); x.scale(1.6,1.6);
+  if(k==="fruit"){ drawFruit(x,{t:FRUITS[0],r:20,rot:0}); x.strokeStyle="#ffffff"; x.lineWidth=3; x.beginPath(); x.moveTo(-28,22); x.lineTo(28,-22); x.stroke(); }
+  else if(k==="veg"){ drawVeg(x,{t:VEGS[0],w:60,h:16,hp:3,cuts:[],rot:-0.5}); }
+  else if(k==="cans"){ drawCan(x,{w:24,h:36,c:"#e53935"}); }
+  else if(k==="paint"){ drawPerson(x,{bad:true,h:60,pop:1}); }
+  else { drawGem(x,{c:GEMT[1].c,hl:GEMT[1].hl,r:22}); }
+  x.restore();
+}
+
+/* ===== GAME ENGINE ===== */
+var cv=$("cv"), ctx=cv.getContext("2d");
+var GM={run:false,t:0,objs:[],parts:[],texts:[],splats:[],trail:[],stars:[]};
+function gResize(){ var dpr=window.devicePixelRatio||1; GM.W=cv.clientWidth||window.innerWidth; GM.H=cv.clientHeight||window.innerHeight; cv.width=Math.round(GM.W*dpr); cv.height=Math.round(GM.H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); GM.S=Math.min(GM.W/390,GM.H/760)*1.0; if(GM.S<0.7) GM.S=0.7; }
+function startGame(k){
+  show("scrGame");
+  $("gOver").style.display="none";
+  gResize();
+  GM.kind=k; GM.t=0; GM.dur=bonusSecs(); GM.score=0; GM.objs=[]; GM.parts=[]; GM.texts=[]; GM.splats=[]; GM.trail=[]; GM.spawnT=0.3; GM.flash=0; GM.hits=0; GM.foils=0; GM.down=false; GM.swipeId=0; GM.swipeHits=0;
+  var nm=""; for(var i=0;i<GAMES.length;i++){ if(GAMES[i].k===k) nm=GAMES[i].n; }
+  $("gName").textContent=nm; $("gScore").textContent="0"; $("gTime").textContent=GM.dur;
+  if(k==="gems") makeStars();
+  var gi=$("gIntro"); gi.style.display="block";
+  var desc=""; for(i=0;i<GAMES.length;i++){ if(GAMES[i].k===k) desc=GAMES[i].d; }
+  gi.innerHTML='<div style="height:60px"></div><h1>'+nm+'</h1><div class="sub">'+GM.dur+' SECONDS</div><div style="font-size:18px;line-height:1.4;margin:20px 0">'+esc(desc)+'</div><div class="btn" id="goBtn">GO!</div>';
+  GM.run=false; drawGame();
+  tap($("goBtn"),function(){ gi.style.display="none"; GM.run=true; GM.last=0; requestAnimationFrame(gLoop); });
+}
+function gLoop(ts){
+  if(!GM.run) return;
+  if(!GM.last) GM.last=ts;
+  var dt=(ts-GM.last)/1000; if(dt>0.05) dt=0.05; if(dt<0) dt=0; GM.last=ts;
+  GM.t+=dt;
+  gUpdate(dt);
+  drawGame();
+  var left=Math.max(0,GM.dur-GM.t);
+  $("gTime").textContent=Math.ceil(left); $("gScore").textContent=GM.score;
+  if(GM.t>=GM.dur){ gEnd(); return; }
+  requestAnimationFrame(gLoop);
+}
+function gEnd(){
+  GM.run=false; SFX.end();
+  var pts=Math.max(0,GM.score);
+  ST.score+=pts; ST.gamePts+=pts; ST.games.push({k:GM.kind,s:pts});
+  var best=lsGet("essrev_best",{}), nb=false;
+  if(!best[GM.kind] || pts>best[GM.kind].s){ best[GM.kind]={s:pts,n:ST.name}; lsSet("essrev_best",best); nb=true; }
+  var o=$("gOver"); o.style.display="block";
+  o.innerHTML='<div style="height:50px"></div><h1>TIME!</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">Hits: '+GM.hits+'  |  Foils hit: '+GM.foils+'<br>Total score: '+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":"NEXT QUESTIONS")+'</div>';
+  tap($("contBtn"),function(){ if(ST.timeUp){ finishSession(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); });
+}
+function addScore(n,x,y,txt,col){ GM.score+=n; GM.texts.push({x:x,y:y,s:txt||((n>0?"+":"")+n),c:col||(n>0?"#39ff88":"#ff3b5c"),life:1}); if(n<0){ GM.flash=0.35; GM.foils++; } else GM.hits++; }
+function burst(x,y,c,n,sp){ for(var i=0;i<n;i++){ var a=Math.random()*6.283, v=rnd(60,sp||260); GM.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:rnd(0.4,0.9),c:c,r:rnd(2,5)}); } }
+
+/* input */
+function evPt(e){ var r=cv.getBoundingClientRect(); var t=e.changedTouches?e.changedTouches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
+function onDown(p){ if(!GM.run) return; GM.down=true; GM.swipeId++; GM.swipeHits=0; GM.trail=[{x:p.x,y:p.y,a:1}]; var k=GM.kind; if(k==="cans"||k==="paint") shoot(p.x,p.y); if(k==="gems") sweep(p.x,p.y,p.x,p.y); }
+function onMove(p){ if(!GM.run||!GM.down) return; var L=GM.trail[GM.trail.length-1]; GM.trail.push({x:p.x,y:p.y,a:1}); if(GM.trail.length>14) GM.trail.shift(); if(L) sweep(L.x,L.y,p.x,p.y); }
+function onUp(){ GM.down=false; if(GM.kind==="fruit" && GM.swipeHits>=3){ var b=GM.swipeHits*5; GM.score+=b; GM.texts.push({x:GM.W/2,y:GM.H*0.3,s:GM.swipeHits+"x COMBO +"+b,c:"#ffd84d",life:1.3}); SFX.ping(); } }
+cv.addEventListener("touchstart",function(e){ e.preventDefault(); au(); onDown(evPt(e)); },false);
+cv.addEventListener("touchmove",function(e){ e.preventDefault(); onMove(evPt(e)); },false);
+cv.addEventListener("touchend",function(e){ e.preventDefault(); onUp(); },false);
+cv.addEventListener("mousedown",function(e){ au(); onDown(evPt(e)); },false);
+window.addEventListener("mousemove",function(e){ if(GM.down) onMove(evPt(e)); },false);
+window.addEventListener("mouseup",function(){ onUp(); },false);
+
+function segHit(o,x1,y1,x2,y2){ var dx=x2-x1, dy=y2-y1, d=Math.sqrt(dx*dx+dy*dy), n=Math.max(1,Math.ceil(d/6)); for(var i=0;i<=n;i++){ var px=x1+dx*i/n, py=y1+dy*i/n; if(contains(o,px,py)) return true; } return false; }
+function contains(o,x,y){
+  if(o.shape==="rect"){ var c=Math.cos(-o.rot), s=Math.sin(-o.rot), lx=(x-o.x)*c-(y-o.y)*s, ly=(x-o.x)*s+(y-o.y)*c; return Math.abs(lx)<=o.w/2+6 && Math.abs(ly)<=o.h/2+8; }
+  if(o.shape==="box"){ return x>=o.x-o.w/2 && x<=o.x+o.w/2 && y>=o.y-o.h && y<=o.y; }
+  var dx=x-o.x, dy=y-o.y; return dx*dx+dy*dy <= (o.r+6)*(o.r+6);
+}
+function sweep(x1,y1,x2,y2){
+  var k=GM.kind;
+  for(var i=0;i<GM.objs.length;i++){ var o=GM.objs[i]; if(o.dead||o.half) continue;
+    if(k==="fruit"){ if(segHit(o,x1,y1,x2,y2)) sliceFruit(o,x2-x1,y2-y1); }
+    else if(k==="veg"){ if(o.sw!==GM.swipeId && segHit(o,x1,y1,x2,y2)){ o.sw=GM.swipeId; chopVeg(o,x2,y2); } }
+    else if(k==="gems"){ if(segHit(o,x1,y1,x2,y2)) grabGem(o); }
+  }
+}
+
+/* ---- FRUIT ---- */
+var FRUITS=[{n:"apple",c:"#e53935",hl:"#ff8a80",in:"#fff3c4",r:26},{n:"orange",c:"#fb8c00",hl:"#ffcc80",in:"#ffb74d",r:26},{n:"lemon",c:"#fdd835",hl:"#fff59d",in:"#fff9c4",r:23},{n:"melon",c:"#2e7d32",hl:"#81c784",in:"#ff5252",r:36},{n:"grape",c:"#8e24aa",hl:"#ce93d8",in:"#e1bee7",r:20},{n:"kiwi",c:"#8d6e63",hl:"#bcaaa4",in:"#9ccc65",r:22}];
+function spawnFruit(){
+  var S=GM.S, g=900*S, x=rnd(GM.W*0.15,GM.W*0.85), h=rnd(GM.H*0.5,GM.H*0.82);
+  var bomb=Math.random()<0.16+GM.t/GM.dur*0.08;
+  var o={x:x,y:GM.H+40*S,vx:(GM.W/2-x)*rnd(0.2,0.6)+rnd(-40,40),vy:-Math.sqrt(2*g*h),g:g,rot:0,vr:rnd(-3,3),shape:"circ"};
+  if(bomb){ o.bomb=true; o.r=24*S; } else { o.t=FRUITS[Math.floor(Math.random()*FRUITS.length)]; o.r=o.t.r*S; }
+  GM.objs.push(o);
+}
+function sliceFruit(o,dx,dy){
+  o.dead=true; GM.swipeHits++;
+  if(o.bomb){ SFX.boom(); burst(o.x,o.y,"#ff9800",30,380); burst(o.x,o.y,"#555555",16,200); addScore(-40,o.x,o.y,"BOMB -40"); return; }
+  SFX.slice(); burst(o.x,o.y,o.t.in,14,220);
+  var a=Math.atan2(dy,dx);
+  for(var s=-1;s<=1;s+=2){ GM.objs.push({half:true,side:s,t:o.t,r:o.r,x:o.x,y:o.y,vx:o.vx*0.5+Math.cos(a+1.57)*s*120,vy:Math.min(o.vy,0)*0.3-80,g:o.g,rot:a,vr:s*4,life:2}); }
+  addScore(10,o.x,o.y-o.r);
+}
+function drawFruit(c,o){
+  var t=o.t, r=o.r;
+  c.save(); c.translate(o.x||0,o.y||0); c.rotate(o.rot||0);
+  c.fillStyle=t.c; c.beginPath(); c.arc(0,0,r,0,6.283); c.fill();
+  if(t.n==="melon"){ c.strokeStyle="#1b5e20"; c.lineWidth=r*0.12; for(var i=-2;i<=2;i++){ c.beginPath(); c.moveTo(i*r*0.35,-r*0.92); c.quadraticCurveTo(i*r*0.55,0,i*r*0.35,r*0.92); c.stroke(); } }
+  if(t.n==="kiwi"){ c.fillStyle="#6d4c41"; for(var j=0;j<10;j++){ c.fillRect(Math.cos(j*2.3)*r*0.6,Math.sin(j*1.7)*r*0.6,2,2); } }
+  c.fillStyle=t.hl; c.globalAlpha=0.7; c.beginPath(); c.arc(-r*0.35,-r*0.35,r*0.28,0,6.283); c.fill(); c.globalAlpha=1;
+  if(t.n==="apple"||t.n==="orange"||t.n==="lemon"){ c.strokeStyle="#5d4037"; c.lineWidth=3; c.beginPath(); c.moveTo(0,-r*0.85); c.lineTo(r*0.1,-r*1.2); c.stroke(); c.fillStyle="#43a047"; c.beginPath(); c.moveTo(r*0.1,-r*1.1); c.quadraticCurveTo(r*0.5,-r*1.35,r*0.55,-r*1.0); c.quadraticCurveTo(r*0.3,-r*0.95,r*0.1,-r*1.1); c.fill(); }
+  c.restore();
+}
+function drawHalf(c,o){
+  c.save(); c.translate(o.x,o.y); c.rotate(o.rot); c.globalAlpha=Math.max(0,Math.min(1,o.life));
+  var a0=o.side>0?0:3.1416;
+  c.fillStyle=o.t.c; c.beginPath(); c.arc(0,0,o.r,a0,a0+3.1416); c.closePath(); c.fill();
+  c.fillStyle=o.t.in; c.beginPath(); c.arc(0,0,o.r*0.82,a0,a0+3.1416); c.closePath(); c.fill();
+  c.restore();
+}
+function drawBomb(c,o){
+  var r=o.r; c.save(); c.translate(o.x,o.y);
+  c.fillStyle="#1a1a1a"; c.beginPath(); c.arc(0,0,r,0,6.283); c.fill();
+  c.strokeStyle="#ff1744"; c.lineWidth=3; c.beginPath(); c.arc(0,0,r,0,6.283); c.stroke();
+  c.fillStyle="#555"; c.fillRect(-r*0.25,-r*1.25,r*0.5,r*0.4);
+  c.strokeStyle="#c8a165"; c.lineWidth=3; c.beginPath(); c.moveTo(0,-r*1.2); c.quadraticCurveTo(r*0.4,-r*1.6,r*0.6,-r*1.5); c.stroke();
+  c.fillStyle=(Math.floor(GM.t*14)%2)?"#ffeb3b":"#ff5722"; c.beginPath(); c.arc(r*0.62,-r*1.5,r*0.22,0,6.283); c.fill();
+  c.fillStyle="#ffffff"; c.font="bold "+Math.round(r*0.9)+"px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText("X",0,2);
+  c.restore();
+}
+
+/* ---- VEGGIES ---- */
+var VEGS=[{n:"carrot",c:"#ff7f11",d:"#e65100",top:"#43a047",long:true,w:110,h:26},{n:"cucumber",c:"#2e7d32",d:"#1b5e20",top:null,long:true,w:120,h:30},{n:"tomato",c:"#e53935",d:"#b71c1c",top:"#43a047",long:false,r:30},{n:"onion",c:"#d8b4e2",d:"#8e44ad",top:null,long:false,r:30},{n:"pepper",c:"#ffd600",d:"#f9a825",top:"#2e7d32",long:false,r:28}];
+function spawnVeg(){
+  var S=GM.S, lanes=[0.32,0.52,0.72], ln=lanes[Math.floor(Math.random()*3)];
+  var dir=Math.random()<0.5?1:-1, sp=rnd(90,140)*S*(1+GM.t/GM.dur*0.7);
+  var t=VEGS[Math.floor(Math.random()*VEGS.length)];
+  var o={t:t,x:dir>0?-80*S:GM.W+80*S,y:GM.H*ln,vx:sp*dir,vy:0,hp:3,cuts:[],rot:0,sw:-1};
+  if(Math.random()<0.2+GM.t/GM.dur*0.08) o.rotten=true;
+  if(t.long){ o.shape="rect"; o.w=t.w*S; o.h=t.h*S; } else { o.shape="circ"; o.r=t.r*S; o.w=o.r*2; o.h=o.r*2; }
+  GM.objs.push(o);
+}
+function chopVeg(o,x,y){
+  if(o.rotten){ o.dead=true; SFX.bad(); burst(o.x,o.y,"#7cb342",20,200); burst(o.x,o.y,"#4e342e",10,150); addScore(-30,o.x,o.y-30,"ROTTEN -30"); return; }
+  SFX.chop(); o.hp--; o.cuts.push(Math.max(-0.45,Math.min(0.45,(x-o.x)/(o.w||60)+rnd(-0.1,0.1))));
+  burst(o.x,o.y,o.t.c,6,150);
+  if(o.hp<=0){ o.dead=true; for(var i=0;i<6;i++){ GM.parts.push({x:o.x+rnd(-20,20),y:o.y,vx:rnd(-160,160),vy:rnd(-260,-80),life:1,c:o.t.c,r:rnd(5,9)*GM.S,sq:true}); } addScore(25,o.x,o.y-30,"DICED +25","#ffd84d"); SFX.ping(); }
+  else addScore(5,o.x,o.y-24);
+}
+function drawVeg(c,o){
+  var t=o.t, col=o.rotten?"#6d4c41":t.c, dk=o.rotten?"#3e2723":t.d;
+  c.save(); c.translate(o.x||0,o.y||0); c.rotate(o.rot||0);
+  if(t.long){ var w=o.w, h=o.h;
+    c.fillStyle=col; c.beginPath();
+    if(t.n==="carrot"){ c.moveTo(-w/2,-h/2); c.lineTo(w/2,-h*0.1); c.lineTo(w/2,h*0.1); c.lineTo(-w/2,h/2); c.closePath(); }
+    else { rrect(c,-w/2,-h/2,w,h,h/2); }
+    c.fill();
+    c.strokeStyle=dk; c.lineWidth=2; for(var i=1;i<5;i++){ var xx=-w/2+w*i/5; c.beginPath(); c.moveTo(xx,-h*0.25); c.lineTo(xx+4,-h*0.05); c.stroke(); }
+    if(t.top && !o.rotten){ c.fillStyle=t.top; c.beginPath(); c.moveTo(-w/2,0); c.lineTo(-w/2-16,-12); c.lineTo(-w/2-10,0); c.lineTo(-w/2-16,12); c.closePath(); c.fill(); }
+  } else { var r=o.r||22;
+    c.fillStyle=col; c.beginPath(); c.arc(0,0,r,0,6.283); c.fill();
+    if(t.n==="onion"){ c.strokeStyle=dk; c.lineWidth=2; c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(r*0.6,0,0,r); c.stroke(); c.beginPath(); c.moveTo(0,-r); c.quadraticCurveTo(-r*0.6,0,0,r); c.stroke(); }
+    c.fillStyle="#ffffff"; c.globalAlpha=0.35; c.beginPath(); c.arc(-r*0.35,-r*0.35,r*0.3,0,6.283); c.fill(); c.globalAlpha=1;
+    if(t.top && !o.rotten){ c.fillStyle=t.top; c.fillRect(-4,-r-8,8,10); }
+  }
+  if(o.rotten){ c.fillStyle="#2e7d32"; for(var j=0;j<5;j++){ c.beginPath(); c.arc(Math.cos(j*1.9)*(o.w||40)*0.3,Math.sin(j*2.7)*(o.h||40)*0.25,4,0,6.283); c.fill(); }
+    c.fillStyle="#111"; for(j=0;j<3;j++){ var fa=GM.t*8+j*2; c.beginPath(); c.arc(Math.cos(fa)*(o.w||40)*0.55,-(o.h||40)*0.6+Math.sin(fa*1.3)*8,2.5,0,6.283); c.fill(); }
+    c.fillStyle="#c5e1a5"; c.font="bold 12px sans-serif"; c.textAlign="center"; c.fillText("ROTTEN",0,-(o.h||40)*0.75-8); }
+  c.strokeStyle="#ffffff"; c.lineWidth=3; for(var k=0;k<(o.cuts?o.cuts.length:0);k++){ var cx=o.cuts[k]*(o.w||40); c.beginPath(); c.moveTo(cx,-(o.h||40)/2-3); c.lineTo(cx,(o.h||40)/2+3); c.stroke(); }
+  c.restore();
+}
+function rrect(c,x,y,w,h,r){ c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.arc(x+w-r,y+r,r,-1.5708,0); c.lineTo(x+w,y+h-r); c.arc(x+w-r,y+h-r,r,0,1.5708); c.lineTo(x+r,y+h); c.arc(x+r,y+h-r,r,1.5708,3.1416); c.lineTo(x,y+r); c.arc(x+r,y+r,r,3.1416,4.7124); c.closePath(); }
+
+/* ---- CANS ---- */
+var CANC=["#e53935","#1e88e5","#43a047","#b0bec5","#fdd835"];
+function shelves(){ return [GM.H*0.34,GM.H*0.56,GM.H*0.78]; }
+function spawnCan(){
+  var live=0; for(var i=0;i<GM.objs.length;i++){ if(!GM.objs[i].dead && !GM.objs[i].fly) live++; } if(live>=6) return;
+  var S=GM.S, sh=shelves(), row=Math.floor(Math.random()*3), y=sh[row];
+  var x=rnd(GM.W*0.12,GM.W*0.88);
+  for(i=0;i<GM.objs.length;i++){ var q=GM.objs[i]; if(!q.dead && !q.fly && q.row===row && Math.abs(q.x-x)<60*S) return; }
+  var o={x:x,y:y,row:row,shape:"box",w:34*S,h:52*S,life:rnd(1.5,2.6)*(1-GM.t/GM.dur*0.35),pop:0,c:CANC[Math.floor(Math.random()*CANC.length)],rot:0};
+  if(Math.random()<0.2){ o.bird=true; o.w=46*S; o.h=40*S; }
+  GM.objs.push(o);
+}
+function shoot(x,y){
+  var hit=null;
+  for(var i=GM.objs.length-1;i>=0;i--){ var o=GM.objs[i]; if(o.dead||o.fly||o.fall) continue; if(GM.kind==="paint" && o.pop<0.5) continue; if(contains(o,x,y)){ hit=o; break; } }
+  if(GM.kind==="paint"){ GM.splats.push({x:x,y:y,c:["#ff00c8","#39ff88","#00e5ff","#ffd84d","#ff6d00"][Math.floor(Math.random()*5)],r:rnd(10,16)*GM.S,life:3,seed:Math.random()*10}); SFX.splat(); }
+  else SFX.shot();
+  if(!hit){ burst(x,y,"#d7ccc8",5,90); return; }
+  if(GM.kind==="cans"){
+    if(hit.bird){ hit.fly=true; hit.vy=-300; hit.vx=rnd(-150,150); SFX.bad(); burst(x,y,"#90caf9",14,180); addScore(-25,hit.x,hit.y-hit.h,"BIRD! -25"); return; }
+    var cx=hit.x, cy=hit.y-hit.h*0.5, d=Math.sqrt((x-cx)*(x-cx)+(y-cy)*(y-cy));
+    hit.fly=true; hit.vy=-rnd(380,520); hit.vx=rnd(-160,160); hit.vr=rnd(-12,12);
+    if(d<10*GM.S){ addScore(25,hit.x,hit.y-hit.h-6,"BULLSEYE +25","#ffd84d"); SFX.ping(); } else addScore(10,hit.x,hit.y-hit.h-6);
+    burst(x,y,"#ffffff",8,160);
+  } else {
+    hit.fall=true; hit.fallT=0;
+    if(!hit.bad){ SFX.bad(); addScore(-30,hit.x,hit.y-hit.h,"GOOD GUY! -30"); return; }
+    var bx=hit.x, by=hit.y-hit.h*0.42, dd=Math.sqrt((x-bx)*(x-bx)+(y-by)*(y-by));
+    if(dd<11*GM.S){ addScore(25,hit.x,hit.y-hit.h-6,"BULLSEYE +25","#ffd84d"); SFX.ping(); } else addScore(15,hit.x,hit.y-hit.h-6);
+  }
+}
+function drawCan(c,o){
+  var w=o.w, h=o.h;
+  c.save();
+  c.fillStyle=o.c; c.fillRect(-w/2,-h/2,w,h);
+  c.fillStyle="#cfd8dc"; c.fillRect(-w/2,-h/2,w,h*0.1); c.fillRect(-w/2,h/2-h*0.1,w,h*0.1);
+  c.fillStyle="rgba(255,255,255,0.3)"; c.fillRect(-w/2+w*0.12,-h/2,w*0.14,h);
+  c.fillStyle="#ffffff"; c.beginPath(); c.arc(0,0,w*0.34,0,6.283); c.fill();
+  c.fillStyle="#ff1744"; c.beginPath(); c.arc(0,0,w*0.22,0,6.283); c.fill();
+  c.fillStyle="#ffffff"; c.beginPath(); c.arc(0,0,w*0.1,0,6.283); c.fill();
+  c.restore();
+}
+function drawBird(c,o){
+  var w=o.w, h=o.h; c.save();
+  c.fillStyle="#1e88e5"; c.beginPath(); c.arc(0,0,h*0.42,0,6.283); c.fill();
+  c.fillStyle="#bbdefb"; c.beginPath(); c.arc(h*0.1,h*0.12,h*0.25,0,6.283); c.fill();
+  c.fillStyle="#1565c0"; c.beginPath(); c.moveTo(-h*0.2,-h*0.05); c.lineTo(-w*0.55,(o.fly?-h*0.5:h*0.05)); c.lineTo(-h*0.1,h*0.2); c.fill();
+  c.fillStyle="#ffffff"; c.beginPath(); c.arc(h*0.18,-h*0.15,h*0.1,0,6.283); c.fill();
+  c.fillStyle="#000"; c.beginPath(); c.arc(h*0.21,-h*0.15,h*0.05,0,6.283); c.fill();
+  c.fillStyle="#ffa000"; c.beginPath(); c.moveTo(h*0.36,-h*0.08); c.lineTo(h*0.62,0); c.lineTo(h*0.36,h*0.06); c.fill();
+  c.fillStyle="#1565c0"; c.beginPath(); c.moveTo(-h*0.1,-h*0.38); c.lineTo(h*0.05,-h*0.6); c.lineTo(h*0.1,-h*0.36); c.fill();
+  c.restore();
+}
+
+/* ---- PAINTBALL ---- */
+function slots(){ return [[0.27,0.36],[0.73,0.36],[0.27,0.6],[0.73,0.6],[0.27,0.84],[0.73,0.84]]; }
+function spawnPerson(){
+  var sl=slots(), free=[];
+  for(var i=0;i<sl.length;i++){ var used=false; for(var j=0;j<GM.objs.length;j++){ if(!GM.objs[j].dead && GM.objs[j].slot===i) used=true; } if(!used) free.push(i); }
+  if(!free.length) return;
+  var s=free[Math.floor(Math.random()*free.length)], S=GM.S;
+  GM.objs.push({slot:s,x:GM.W*sl[s][0],y:GM.H*sl[s][1]-22*S,shape:"box",w:56*S,h:104*S,bad:Math.random()<0.68,pop:0,life:rnd(1.2,2.1)*(1-GM.t/GM.dur*0.3)});
+}
+function drawPerson(c,o){
+  var h=o.h, w=h*0.54, k=o.pop==null?1:o.pop;
+  c.save();
+  if(o.fall){ c.rotate(Math.min(1.4,(o.fallT||0)*5)*(o.bad?1:-1)); c.globalAlpha=Math.max(0,1-(o.fallT||0)*1.6); }
+  var hy=-h*0.82, by=-h*0.6;
+  c.fillStyle=o.bad?"#212121":"#42a5f5"; c.fillRect(-w*0.42,by,w*0.84,h*0.6);
+  c.fillStyle=o.bad?"#424242":"#1565c0"; c.fillRect(-w*0.42,-h*0.05,w*0.84,h*0.05);
+  if(o.bad){ c.fillStyle="#ffffff"; c.beginPath(); c.arc(0,-h*0.42,w*0.26,0,6.283); c.fill(); c.fillStyle="#ff1744"; c.beginPath(); c.arc(0,-h*0.42,w*0.17,0,6.283); c.fill(); c.fillStyle="#ffffff"; c.beginPath(); c.arc(0,-h*0.42,w*0.07,0,6.283); c.fill(); }
+  else { c.strokeStyle="#ffe0b2"; c.lineWidth=w*0.14; c.beginPath(); c.moveTo(-w*0.4,by+4); c.lineTo(-w*0.62,by-h*0.2); c.moveTo(w*0.4,by+4); c.lineTo(w*0.62,by-h*0.2); c.stroke(); c.fillStyle="#39ff88"; c.fillRect(-w*0.3,-h*0.47,w*0.6,h*0.13); c.fillStyle="#003015"; c.font="bold "+Math.round(h*0.09)+"px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText("FRIEND",0,-h*0.405); }
+  c.fillStyle="#ffcc80"; c.beginPath(); c.arc(0,hy,w*0.3,0,6.283); c.fill();
+  if(o.bad){ c.fillStyle="#b71c1c"; c.fillRect(-w*0.32,hy-w*0.12,w*0.64,w*0.16); c.fillStyle="#000"; c.fillRect(-w*0.15,hy-w*0.09,w*0.08,w*0.08); c.fillRect(w*0.07,hy-w*0.09,w*0.08,w*0.08); c.fillStyle="#212121"; c.fillRect(-w*0.3,hy+w*0.05,w*0.6,w*0.2); }
+  else { c.fillStyle="#000"; c.beginPath(); c.arc(-w*0.1,hy-w*0.05,w*0.04,0,6.283); c.arc(w*0.1,hy-w*0.05,w*0.04,0,6.283); c.fill(); c.strokeStyle="#000"; c.lineWidth=2; c.beginPath(); c.arc(0,hy+w*0.04,w*0.13,0.3,2.84); c.stroke(); c.fillStyle="#6d4c41"; c.fillRect(-w*0.3,hy-w*0.32,w*0.6,w*0.12); }
+  c.restore();
+}
+
+/* ---- GEMS ---- */
+var GEMT=[{c:"#ff1744",hl:"#ff8a80",p:10},{c:"#00e676",hl:"#b9f6ca",p:15},{c:"#2979ff",hl:"#82b1ff",p:20},{c:"#e0f7fa",hl:"#ffffff",p:40}];
+function makeStars(){ GM.stars=[]; for(var i=0;i<70;i++) GM.stars.push({x:Math.random(),y:Math.random(),s:rnd(0.5,2),tw:Math.random()*6}); }
+function spawnGem(){
+  var S=GM.S, dir=Math.random()<0.5?1:-1, sp=rnd(130,250)*S*(1+GM.t/GM.dur*0.6);
+  var o={x:dir>0?-30*S:GM.W+30*S,y:rnd(GM.H*0.18,GM.H*0.9),vx:sp*dir,vy:rnd(-30,30),base:0,wob:rnd(0.5,1.5)*20*S,ph:Math.random()*6,shape:"circ",rot:0,vr:rnd(-2,2)};
+  o.base=o.y;
+  var r=Math.random();
+  if(r<0.22+GM.t/GM.dur*0.08){ o.mine=true; o.r=22*S; }
+  else { var ti=r<0.5?0:(r<0.72?1:(r<0.92?2:3)); o.gt=GEMT[ti]; o.r=(ti===3?20:18)*S; }
+  GM.objs.push(o);
+}
+function grabGem(o){
+  o.dead=true;
+  if(o.mine){ SFX.boom(); burst(o.x,o.y,"#ff1744",24,320); addScore(-30,o.x,o.y,"MINE -30"); return; }
+  SFX.gem(); burst(o.x,o.y,o.gt.hl,12,200); addScore(o.gt.p,o.x,o.y-o.r,null,o.gt.p>=40?"#5ff5ff":null);
+}
+function drawGem(c,o){
+  var r=o.r; c.save(); c.translate(o.x||0,o.y||0); c.rotate(Math.sin((o.ph||0)+GM.t*2)*0.15);
+  c.shadowColor=o.c; c.shadowBlur=14;
+  c.fillStyle=o.c; c.beginPath(); c.moveTo(-r*0.55,-r*0.5); c.lineTo(r*0.55,-r*0.5); c.lineTo(r,-r*0.05); c.lineTo(0,r); c.lineTo(-r,-r*0.05); c.closePath(); c.fill();
+  c.shadowBlur=0;
+  c.strokeStyle=o.hl; c.lineWidth=1.5; c.beginPath(); c.moveTo(-r,-r*0.05); c.lineTo(r,-r*0.05); c.moveTo(-r*0.25,-r*0.5); c.lineTo(-r*0.4,-r*0.05); c.lineTo(0,r); c.lineTo(r*0.4,-r*0.05); c.lineTo(r*0.25,-r*0.5); c.stroke();
+  c.fillStyle="#ffffff"; c.globalAlpha=0.7; c.beginPath(); c.moveTo(-r*0.45,-r*0.42); c.lineTo(-r*0.2,-r*0.42); c.lineTo(-r*0.5,-r*0.12); c.closePath(); c.fill(); c.globalAlpha=1;
+  c.restore();
+}
+function drawMine(c,o){
+  var r=o.r; c.save(); c.translate(o.x,o.y); c.rotate(GM.t*2);
+  c.fillStyle="#37474f"; for(var i=0;i<8;i++){ var a=i*0.785; c.beginPath(); c.moveTo(Math.cos(a-0.25)*r*0.7,Math.sin(a-0.25)*r*0.7); c.lineTo(Math.cos(a)*r*1.35,Math.sin(a)*r*1.35); c.lineTo(Math.cos(a+0.25)*r*0.7,Math.sin(a+0.25)*r*0.7); c.fill(); }
+  c.fillStyle="#263238"; c.beginPath(); c.arc(0,0,r*0.8,0,6.283); c.fill();
+  c.fillStyle=(Math.floor(GM.t*6)%2)?"#ff1744":"#7f0000"; c.beginPath(); c.arc(0,0,r*0.3,0,6.283); c.fill();
+  c.restore();
+}
+
+/* ---- UPDATE ---- */
+function gUpdate(dt){
+  var k=GM.kind, i, o, prog=GM.t/GM.dur;
+  GM.spawnT-=dt;
+  if(GM.spawnT<=0){
+    if(k==="fruit"){ spawnFruit(); if(Math.random()<0.35+prog*0.3) spawnFruit(); GM.spawnT=rnd(0.65,1.0)-prog*0.25; }
+    else if(k==="veg"){ spawnVeg(); GM.spawnT=rnd(0.7,1.1)-prog*0.3; }
+    else if(k==="cans"){ spawnCan(); GM.spawnT=rnd(0.35,0.6)-prog*0.12; }
+    else if(k==="paint"){ spawnPerson(); GM.spawnT=rnd(0.45,0.8)-prog*0.2; }
+    else { spawnGem(); if(Math.random()<0.3) spawnGem(); GM.spawnT=rnd(0.4,0.7)-prog*0.15; }
+  }
+  for(i=0;i<GM.objs.length;i++){ o=GM.objs[i]; if(o.dead) continue;
+    if(k==="fruit"){ o.vy+=o.g*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; o.rot+=(o.vr||0)*dt; if(o.half){ o.life-=dt; if(o.life<=0) o.dead=true; } if(o.y>GM.H+90 && o.vy>0) o.dead=true; }
+    else if(k==="veg"){ o.x+=o.vx*dt; o.rot=Math.sin(GM.t*3+o.y)*0.05; if((o.vx>0 && o.x>GM.W+140) || (o.vx<0 && o.x<-140)) o.dead=true; }
+    else if(k==="cans"){ if(o.fly){ o.vy+=1100*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; o.rot+=(o.vr||3)*dt; if(o.y>GM.H+80) o.dead=true; } else { o.pop=Math.min(1,o.pop+dt*6); o.life-=dt; if(o.life<=0) o.dead=true; } }
+    else if(k==="paint"){ if(o.fall){ o.fallT+=dt; if(o.fallT>0.7) o.dead=true; } else { o.life-=dt; if(o.life>0.25) o.pop=Math.min(1,o.pop+dt*5); else o.pop=Math.max(0,o.pop-dt*5); if(o.life<=0) o.dead=true; } }
+    else { o.x+=o.vx*dt; o.ph+=dt*3; o.y=o.base+Math.sin(o.ph)*o.wob; if((o.vx>0 && o.x>GM.W+60) || (o.vx<0 && o.x<-60)) o.dead=true; }
+  }
+  var keep=[]; for(i=0;i<GM.objs.length;i++){ if(!GM.objs[i].dead) keep.push(GM.objs[i]); } GM.objs=keep;
+  keep=[]; for(i=0;i<GM.parts.length;i++){ var p=GM.parts[i]; p.life-=dt; p.vy+=500*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.life>0) keep.push(p); } GM.parts=keep;
+  keep=[]; for(i=0;i<GM.texts.length;i++){ var t=GM.texts[i]; t.life-=dt; t.y-=50*dt; if(t.life>0) keep.push(t); } GM.texts=keep;
+  keep=[]; for(i=0;i<GM.splats.length;i++){ var s=GM.splats[i]; s.life-=dt; if(s.life>0) keep.push(s); } GM.splats=keep;
+  for(i=0;i<GM.trail.length;i++){ GM.trail[i].a-=dt*4; }
+  while(GM.trail.length && GM.trail[0].a<=0) GM.trail.shift();
+  if(GM.flash>0) GM.flash-=dt;
+}
+
+/* ---- DRAW ---- */
+function drawBG(){
+  var c=ctx, W=GM.W, H=GM.H, k=GM.kind, i, g;
+  if(k==="fruit"){ g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#1a0b2e"); g.addColorStop(1,"#3b1a4a"); c.fillStyle=g; c.fillRect(0,0,W,H); c.strokeStyle="rgba(255,255,255,0.05)"; c.lineWidth=2; for(i=0;i<W;i+=40){ c.beginPath(); c.moveTo(i,0); c.lineTo(i+20,H); c.stroke(); } }
+  else if(k==="veg"){ c.fillStyle="#8d5a2b"; c.fillRect(0,0,W,H); c.strokeStyle="rgba(60,30,10,0.35)"; c.lineWidth=2; for(i=0;i<H;i+=22){ c.beginPath(); c.moveTo(0,i); c.bezierCurveTo(W*0.3,i+8,W*0.6,i-8,W,i+4); c.stroke(); }
+    var ln=[0.32,0.52,0.72]; for(i=0;i<3;i++){ c.fillStyle="rgba(255,240,210,0.12)"; c.fillRect(0,H*ln[i]-34*GM.S,W,68*GM.S); } }
+  else if(k==="cans"){ g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#ff9e5e"); g.addColorStop(0.45,"#ffcf7a"); g.addColorStop(1,"#6b8e3d"); c.fillStyle=g; c.fillRect(0,0,W,H);
+    c.fillStyle="#8a5a3b"; var sh=shelves(); for(i=0;i<3;i++){ c.fillStyle="#7a4e2e"; c.fillRect(0,sh[i],W,12*GM.S); c.fillStyle="#5d3a1f"; c.fillRect(0,sh[i]+12*GM.S,W,4*GM.S); for(var p=0.1;p<1;p+=0.4){ c.fillStyle="#6d4527"; c.fillRect(W*p,sh[i],10*GM.S,H*0.22); } } }
+  else if(k==="paint"){ c.fillStyle="#2b2f3a"; c.fillRect(0,0,W,H); c.strokeStyle="#3a3f4d"; c.lineWidth=2; for(var y=0;y<H;y+=24){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); for(var x=((y/24)%2)*30;x<W;x+=60){ c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+24); c.stroke(); } } }
+  else { c.fillStyle="#050816"; c.fillRect(0,0,W,H); for(i=0;i<GM.stars.length;i++){ var s=GM.stars[i]; c.globalAlpha=0.5+0.5*Math.sin(GM.t*2+s.tw); c.fillStyle="#ffffff"; c.fillRect(s.x*W,s.y*H,s.s,s.s); } c.globalAlpha=1; }
+}
+function drawCrates(){ if(GM.kind!=="paint") return; var sl=slots(), S=GM.S; for(var i=0;i<sl.length;i++){ var x=GM.W*sl[i][0], y=GM.H*sl[i][1]; ctx.fillStyle="#a1662f"; ctx.fillRect(x-60*S,y-22*S,120*S,52*S); ctx.strokeStyle="#5d3a1f"; ctx.lineWidth=3; ctx.strokeRect(x-60*S,y-22*S,120*S,52*S); ctx.beginPath(); ctx.moveTo(x-60*S,y-22*S); ctx.lineTo(x+60*S,y+30*S); ctx.moveTo(x+60*S,y-22*S); ctx.lineTo(x-60*S,y+30*S); ctx.stroke(); } }
+function drawGame(){
+  var c=ctx, i, o;
+  if(!GM.W) return;
+  drawBG();
+  if(GM.kind==="paint"){
+    for(i=0;i<GM.objs.length;i++){ o=GM.objs[i]; var sl=slots()[o.slot]; c.save(); c.beginPath(); c.rect(0,0,GM.W,GM.H*sl[1]-22*GM.S); c.clip(); c.translate(o.x,o.y+(1-o.pop)*o.h); drawPerson(c,o); c.restore(); }
+    drawCrates();
+    for(i=0;i<GM.splats.length;i++){ var s=GM.splats[i]; c.globalAlpha=Math.min(1,s.life); c.fillStyle=s.c; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.283); c.fill(); for(var j=0;j<6;j++){ var a=s.seed+j*1.05; c.beginPath(); c.arc(s.x+Math.cos(a)*s.r*1.2,s.y+Math.sin(a)*s.r*1.2,s.r*0.35,0,6.283); c.fill(); } c.globalAlpha=1; }
+  } else {
+    for(i=0;i<GM.objs.length;i++){ o=GM.objs[i];
+      if(GM.kind==="fruit"){ if(o.half) drawHalf(c,o); else if(o.bomb) drawBomb(c,o); else drawFruit(c,o); }
+      else if(GM.kind==="veg") drawVeg(c,o);
+      else if(GM.kind==="cans"){ c.save(); var sc=o.fly?1:o.pop; c.translate(o.x,o.y-o.h/2*sc); c.rotate(o.rot||0); c.scale(1,sc||0.01); if(o.bird) drawBird(c,o); else drawCan(c,o); c.restore(); }
+      else { if(o.mine) drawMine(c,o); else drawGem(c,{x:o.x,y:o.y,r:o.r,c:o.gt.c,hl:o.gt.hl,ph:o.ph}); }
+    }
+  }
+  for(i=0;i<GM.parts.length;i++){ var p=GM.parts[i]; c.globalAlpha=Math.min(1,p.life*1.5); c.fillStyle=p.c; if(p.sq) c.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2); else { c.beginPath(); c.arc(p.x,p.y,p.r,0,6.283); c.fill(); } }
+  c.globalAlpha=1;
+  if(GM.trail.length>1 && (GM.kind==="fruit"||GM.kind==="veg"||GM.kind==="gems")){
+    c.lineCap="round"; c.lineJoin="round";
+    for(i=1;i<GM.trail.length;i++){ var a=GM.trail[i-1], b=GM.trail[i]; c.globalAlpha=Math.max(0,b.a); c.strokeStyle=GM.kind==="veg"?"#e0e0e0":(GM.kind==="gems"?"#5ff5ff":"#ffffff"); c.lineWidth=2+i*0.6; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke(); }
+    c.globalAlpha=1;
+  }
+  c.textAlign="center"; c.textBaseline="middle";
+  for(i=0;i<GM.texts.length;i++){ var t=GM.texts[i]; c.globalAlpha=Math.min(1,t.life*1.5); c.font="bold "+Math.round(22*GM.S)+"px sans-serif"; c.lineWidth=4; c.strokeStyle="#000"; c.strokeText(t.s,t.x,t.y); c.fillStyle=t.c; c.fillText(t.s,t.x,t.y); }
+  c.globalAlpha=1;
+  if(GM.flash>0){ c.fillStyle="rgba(255,30,60,"+(GM.flash*0.9)+")"; c.fillRect(0,0,GM.W,GM.H); }
+}
+
+/* ===== REPORT ===== */
+function finishSession(){
+  if(ST.timer){ clearInterval(ST.timer); ST.timer=null; }
+  GM.run=false;
+  var tot=ST.right+ST.wrong, pct=tot?Math.round(ST.right*100/tot):0;
+  var h=lsGet(histKey(),{});
+  for(var k in ST.secStats){ var a=h[k]||{r:0,w:0}; a.r+=ST.secStats[k].r; a.w+=ST.secStats[k].w; h[k]=a; }
+  lsSet(histKey(),h);
+  var hof=lsGet("essrev_hof",[]);
+  var d=new Date();
+  var ds=(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear();
+  if(tot>0){ hof.push({n:ST.name,p:ST.per,s:ST.score,pct:pct,d:ds}); hof.sort(function(a,b){ return b.s-a.s; }); if(hof.length>15) hof.length=15; lsSet("essrev_hof",hof); }
+  var rank=0; for(var i=0;i<hof.length;i++){ if(hof[i].n===ST.name && hof[i].s===ST.score && hof[i].d===ds){ rank=i+1; break; } }
+  var hr=d.getHours(), mn=d.getMinutes(), ap=hr>=12?"PM":"AM"; hr=hr%12; if(hr===0) hr=12;
+  var used=Math.round((ST.mins*60-ST.timeLeft)/60*10)/10;
+  var rows="", review=[];
+  for(i=0;i<SECS.length;i++){ var s=SECS[i], st=ST.secStats[s.id]; if(!st) continue; var n=st.r+st.w, pp=Math.round(st.r*100/n), okk=pp>=70;
+    if(!okk) review.push(s.id+" "+s.name);
+    rows+='<tr><td class="l"><b>'+s.id+'</b> '+esc(s.name)+'</td><td>'+st.r+'/'+n+'</td><td>'+pp+'%</td><td class="'+(okk?"ok":"rv")+'">'+(okk?"Good":"REVIEW")+'</td></tr>'; }
+  var miss={}, ml=[]; for(i=0;i<ST.missed.length;i++){ if(!miss[ST.missed[i]]){ miss[ST.missed[i]]=1; ml.push(ST.missed[i]); } }
+  var html='<div class="rep"><h2>ESS Semester 1 Review</h2>'+
+   '<div class="row"><span>Name</span><b>'+esc(ST.name)+'</b></div>'+
+   '<div class="row"><span>Period</span><b>'+ST.per+'</b></div>'+
+   '<div class="row"><span>Date</span><b>'+ds+' '+hr+':'+(mn<10?"0":"")+mn+' '+ap+'</b></div>'+
+   '<div class="row"><span>Time played</span><b>'+used+' of '+ST.mins+' min</b></div>'+
+   '<div class="row"><span>Questions right</span><b class="ok">'+ST.right+'</b></div>'+
+   '<div class="row"><span>Questions wrong</span><b class="rv">'+ST.wrong+'</b></div>'+
+   '<div class="row"><span>Accuracy</span><b>'+pct+'%</b></div>'+
+   '<div class="row"><span>Quiz points + game points</span><b>'+ST.quizPts+' + '+ST.gamePts+'</b></div>'+
+   '<div class="row" style="font-size:17px"><span>TOTAL SCORE</span><b>'+ST.score+'</b></div>'+
+   (rank?'<div class="row"><span>Hall of Fame rank (this device)</span><b>#'+rank+'</b></div>':'')+
+   (rows?'<table><tr><th>Section</th><th>Right</th><th>%</th><th>Status</th></tr>'+rows+'</table>':'<div style="margin-top:8px">No questions answered.</div>')+
+   (review.length?'<div style="margin-top:10px;font-size:13px"><b class="rv">Sections to review:</b> '+esc(review.join("; "))+'</div>':(tot?'<div style="margin-top:10px;font-size:13px" class="ok">No sections below 70%. Nice work!</div>':''))+
+   (ml.length?'<div style="margin-top:6px;font-size:13px"><b>Packet questions to re-study:</b> '+esc(ml.join(", "))+'</div>':'')+
+   '</div>';
+  $("repBody").innerHTML=html;
+  show("scrReport");
+  SFX.end();
+}
+function showHof(){
+  var hof=lsGet("essrev_hof",[]), best=lsGet("essrev_best",{});
+  var h='<h1 style="font-size:26px">HALL OF FAME</h1><div class="sub">HIGH SCORES ON THIS DEVICE</div><div class="panel hof">';
+  if(!hof.length) h+='<div class="note">No scores yet. Be the first!</div>';
+  for(var i=0;i<hof.length;i++){ var r=hof[i]; h+='<div class="r"><span><b style="color:#ffd84d">#'+(i+1)+'</b> '+esc(r.n)+' <span style="color:#8fa2cf">P'+r.p+'</span></span><span><b style="color:#39ff88">'+r.s+'</b> <span style="color:#8fa2cf">'+r.pct+'%</span></span></div>'; }
+  h+='</div><div class="panel hof"><div class="lbl">Bonus game records</div>';
+  for(i=0;i<GAMES.length;i++){ var b=best[GAMES[i].k]; h+='<div class="r"><span>'+GAMES[i].n+'</span><span>'+(b?'<b style="color:#39ff88">'+b.s+'</b> '+esc(b.n):'-')+'</span></div>'; }
+  h+='</div><div class="btn dark" id="hofClose">CLOSE</div>';
+  var m=$("modal"); m.innerHTML=h; m.style.display="block";
+  tap($("hofClose"),function(){ m.style.display="none"; });
+}
+
+window.addEventListener("resize",function(){ if($("scrGame").style.display==="block") { gResize(); if(!GM.run) drawGame(); } },false);
+document.addEventListener("gesturestart",function(e){ e.preventDefault(); },false);
+buildTitle();
+</script>
+</body>
+</html>
 
