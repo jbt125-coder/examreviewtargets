@@ -2040,7 +2040,7 @@ function bzStart(){
   GM.bz={grill:g,fry:{st:"empty",t:0},soda:{st:"empty",t:0},fries:0,drinks:0,tray:{p:0,tops:[]},sales:0,tips:0,food:0,served:0,lost:0,total:tot,spawned:0};
   GM.cust=[]; GM.custT=0.4; GM.dur=tot*10;
 }
-/* every shift in a session is a little harder: less patience, bigger orders, faster arrivals, quicker burns */
+/* every shift in a session is a little harder: less patience, bigger orders, faster arrivals (patties never burn faster) */
 function bzDiff(){ return Math.min(8,bzState().shift-1); }
 function bzLeft(){ var b=GM.bz; return Math.max(0,b.total-b.served-b.lost); }
 function bzMsg(s,col){ GM.texts.push({x:GM.W/2,y:GM.H*0.5,s:s,c:col||"#ffffff",life:1}); }
@@ -2077,9 +2077,9 @@ function bzUpdate(dt){
   keep=[]; for(i=0;i<GM.cust.length;i++){ if(GM.cust[i].state!=="leave") keep.push(GM.cust[i]); } for(i=0;i<GM.cust.length;i++){ if(GM.cust[i].state==="leave") keep.push(GM.cust[i]); } GM.cust=keep;
   for(i=0;i<b.grill.length;i++){ var p=b.grill[i]; if(p.st==="empty") continue; p.t+=dt;
     if(p.st==="a" && p.t>=3){ p.st="flip"; p.t=0; tone(900,0.06,"square",0.05); }
-    else if(p.st==="flip" && p.t>=Math.max(2.2,3.5-bzDiff()*0.15)) bzBurn(p,"PATTY");
+    else if(p.st==="flip" && p.t>=3.5) bzBurn(p,"PATTY");
     else if(p.st==="b" && p.t>=3){ p.st="done"; p.t=0; SFX.ping(); }
-    else if(p.st==="done" && p.t>=Math.max(3,5-bzDiff()*0.25)) bzBurn(p,"PATTY"); }
+    else if(p.st==="done" && p.t>=5) bzBurn(p,"PATTY"); }
   var f=b.fry; if(f.st!=="empty") f.t+=dt;
   if(f.st==="fry" && f.t>=(st.up.fryer?2:4)){ f.st="ready"; f.t=0; SFX.ping(); } else if(f.st==="ready" && f.t>=6) bzBurn(f,"FRIES");
   var s=b.soda; if(s.st==="fill"){ s.t+=dt; if(s.t>=1.2){ s.st="empty"; s.t=0; b.drinks=Math.min(3,b.drinks+1); SFX.gem(); } }
