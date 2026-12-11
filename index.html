@@ -163,8 +163,9 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
     <div class="tbox" id="pTime">10:00</div>
     <div class="tbox" id="pScore">0</div>
   </div>
-  <h1 style="font-size:26px">BONUS GAME</h1>
+  <h1 style="font-size:26px" id="pTitle">BONUS GAME</h1>
   <div class="sub" id="pInfo">3 of 4 right: 35 seconds</div>
+  <div id="pTools"></div>
   <div id="gList"></div>
 </div>
 
@@ -182,9 +183,11 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
 
 <!-- REPORT -->
 <div class="scr" id="scrReport" style="display:none">
-  <h1 style="font-size:24px">SESSION REPORT</h1>
-  <div class="sub">SCREENSHOT THIS AND TURN IT IN ON CANVAS</div>
+  <h1 style="font-size:24px" id="repTitle">SESSION REPORT</h1>
+  <div class="sub" id="repSub">SCREENSHOT THIS AND TURN IT IN ON CANVAS</div>
   <div id="repBody"></div>
+  <div class="btn" id="btnResume" style="display:none">CONTINUE REVIEWING</div>
+  <div class="btn dark" id="btnFinal" style="display:none">FINISH AND SAVE MY REPORT</div>
   <div class="btn alt" id="btnAgain">PLAY AGAIN</div>
   <div class="btn dark" id="btnHof2">HALL OF FAME</div>
 </div>
@@ -583,6 +586,8 @@ function buildTitle(){
   tap($("btnHof"), showHof);
   tap($("btnHof2"), showHof);
   tap($("btnAgain"), function(){ show("scrTitle"); });
+  tap($("btnResume"), function(){ SFX.click(); showPick(); });
+  tap($("btnFinal"), function(){ finishSession(); });
   tap($("btnNext"), nextStep);
   tap($("btnHint"), showHint);
   tap($("btnQuit"), quitTap);
@@ -625,7 +630,7 @@ function startSession(){
   try{ $("inName").blur(); }catch(e){}
   ST.name=$("inName").value.replace(/^\s+|\s+$/g,"");
   lsSet("essrev_last",{name:ST.name,per:ST.per,mode:ST.mode,mins:ST.mins,q:ST.qTotal});
-  ST.score=0; ST.quizPts=0; ST.gamePts=0; ST.right=0; ST.wrong=0; ST.round=1; ST.inRound=0; ST.roundRight=0; ST.used={}; ST.retry=[]; ST.qCount=0; ST.secStats={}; ST.missed=[]; ST.games=[]; ST.timeUp=false; ST.quitArm=0; ST.roundRes=[]; ST.td={wave:1,towers:{},walls:0,gold:100}; ST.clan=null; ST.burger=null; ST.sodaLvl=1;
+  ST.score=0; ST.quizPts=0; ST.gamePts=0; ST.right=0; ST.wrong=0; ST.round=1; ST.inRound=0; ST.roundRight=0; ST.used={}; ST.retry=[]; ST.qCount=0; ST.secStats={}; ST.missed=[]; ST.games=[]; ST.timeUp=false; ST.quitArm=0; ST.roundRes=[]; ST.td={wave:1,towers:{},walls:0,gold:100}; ST.clan=null; ST.burger=null; ST.sodaLvl=1; ST.randUsed=[]; ST.noGames=false;
   ST.hist=lsGet(histKey(),{});
   ST.timeLeft=ST.mins*60; ST.start=new Date(); ST.asked=0; ST.missIdx=[]; ST.revList=[]; ST.revPos=0; ST.reviewing=false; ST.fixed=[]; ST.reviewed=false;
   if(ST.timer) clearInterval(ST.timer);
@@ -779,11 +784,36 @@ var GAMES=[
  {k:"soda", n:"SODA SLIDE", d:"Customers walk up to the soda bars. Pick the flavor they want at the bottom, then tap their bar to slide a drink. Tap tip coins! Each time you play it gets harder."}
 ];
 function bonusSecs(){ return 20+ST.roundRight*5; }
+function nextRound(){ if(ST.timeUp){ finishSession(); return; } if(qDone()){ showDone(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); }
+function randomGame(){
+  var left=[], i; if(!ST.randUsed) ST.randUsed=[];
+  for(i=0;i<GAMES.length;i++){ if(ST.randUsed.indexOf(GAMES[i].k)<0) left.push(GAMES[i].k); }
+  if(!left.length){ var last=ST.randUsed[ST.randUsed.length-1]; ST.randUsed=[]; for(i=0;i<GAMES.length;i++){ if(GAMES[i].k!==last) left.push(GAMES[i].k); } }
+  var k=pick(left); ST.randUsed.push(k); SFX.gem(); startGame(k);
+}
 function showPick(){
-  show("scrPick"); updTop();
-  $("pInfo").textContent=ST.roundRight+" of "+ST.inRound+" right: "+bonusSecs()+" seconds";
+  show("scrPick"); updTop(); $("scrPick").scrollTop=0;
+  var done=qDone(), nextTxt=ST.timeUp?"SEE REPORT":(done?"CONTINUE":"NEXT QUESTIONS"), stop=(ST.mode==="all" && !done)?'<div class="btn dark" id="pStop" style="font-size:16px">STOP HERE: SEE RESULTS SO FAR</div>':'', t='';
+  if(ST.noGames){
+    $("pTitle").textContent="ROUND DONE"; $("pInfo").textContent=ST.roundRight+" of "+ST.inRound+" right";
+    t='<div class="btn" id="pNext">'+nextTxt+'</div>'+stop+'<div style="text-align:center;margin-top:4px"><span class="mini" id="pGamesOn">Turn bonus games back on</span></div>';
+  } else {
+    $("pTitle").textContent="BONUS GAME"; $("pInfo").textContent=ST.roundRight+" of "+ST.inRound+" right: "+bonusSecs()+" seconds";
+    var left=0; if(!ST.randUsed) ST.randUsed=[]; for(var g=0;g<GAMES.length;g++){ if(ST.randUsed.indexOf(GAMES[g].k)<0) left++; }
+    t='<div class="grid"><div class="btn alt" id="pRand" style="flex:1;margin:4px;font-size:17px;padding:13px 6px">&#127922; RANDOM GAME</div><div class="btn dark" id="pSkip" style="flex:1;margin:4px;font-size:17px;padding:13px 6px">SKIP GAME &#9654;</div></div>'+
+      '<div class="note">Random picks a game you haven\'t gotten yet this session ('+(left||GAMES.length)+' left).</div>'+stop+
+      '<div style="text-align:center;margin-top:6px"><span class="mini" id="pNoGames">Skip all games: just do questions</span></div>';
+  }
+  $("pTools").innerHTML=t;
+  if($("pNext")) tap($("pNext"),function(){ SFX.click(); nextRound(); });
+  if($("pSkip")) tap($("pSkip"),function(){ SFX.click(); nextRound(); });
+  if($("pRand")) tap($("pRand"),randomGame);
+  if($("pStop")) tap($("pStop"),function(){ SFX.click(); finishSession(true); });
+  if($("pNoGames")) tap($("pNoGames"),function(){ ST.noGames=true; SFX.click(); showPick(); });
+  if($("pGamesOn")) tap($("pGamesOn"),function(){ ST.noGames=false; SFX.click(); showPick(); });
   var best=lsGet("essrev_best",{});
   var box=$("gList"); box.innerHTML="";
+  if(ST.noGames) return;
   for(var i=0;i<GAMES.length;i++){ (function(g){
     var d=document.createElement("div"); d.className="gcard";
     var b=best[g.k];
@@ -1008,7 +1038,7 @@ function gEnd(title){
   if(!best[GM.kind] || pts>best[GM.kind].s){ best[GM.kind]={s:pts,n:ST.name}; lsSet("essrev_best",best); nb=true; }
   var o=$("gOver"); o.style.display="block";
   o.innerHTML='<div style="height:50px"></div><h1>'+(title||"TIME!")+'</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">'+gStats()+'<br>Total score: '+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":(qDone()?"CONTINUE":"NEXT QUESTIONS"))+'</div>';
-  tap($("contBtn"),function(){ if(ST.timeUp){ finishSession(); return; } if(qDone()){ showDone(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); });
+  tap($("contBtn"),nextRound);
 }
 function addScore(n,x,y,txt,col){ GM.score+=n; GM.texts.push({x:x,y:y,s:txt||((n>0?"+":"")+n),c:col||(n>0?"#39ff88":"#ff3b5c"),life:1}); if(n<0){ GM.flash=0.35; GM.foils++; } else GM.hits++; }
 function burst(x,y,c,n,sp){ for(var i=0;i<n;i++){ var a=Math.random()*6.283, v=rnd(60,sp||260); GM.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:rnd(0.4,0.9),c:c,r:rnd(2,5)}); } }
@@ -2504,18 +2534,21 @@ function drawGame(){
 }
 
 /* ===== REPORT ===== */
-function finishSession(){
-  if(ST.timer){ clearInterval(ST.timer); ST.timer=null; }
+function finishSession(preview){
+  preview=preview===true;
+  if(!preview && ST.timer){ clearInterval(ST.timer); ST.timer=null; }
   GM.run=false;
   var tot=ST.right+ST.wrong, pct=tot?Math.round(ST.right*100/tot):0;
-  var h=lsGet(histKey(),{});
+  if(!preview){ var h=lsGet(histKey(),{});
   for(var k in ST.secStats){ var a=h[k]||{r:0,w:0}; a.r+=ST.secStats[k].r; a.w+=ST.secStats[k].w; h[k]=a; }
-  lsSet(histKey(),h);
+  lsSet(histKey(),h); }
   var hof=lsGet("essrev_hof",[]);
   var d=new Date();
   var ds=(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear();
-  if(tot>0){ hof.push({n:ST.name,p:ST.per,s:ST.score,pct:pct,d:ds}); hof.sort(function(a,b){ return b.s-a.s; }); if(hof.length>15) hof.length=15; lsSet("essrev_hof",hof); }
-  var rank=0; for(var i=0;i<hof.length;i++){ if(hof[i].n===ST.name && hof[i].s===ST.score && hof[i].d===ds){ rank=i+1; break; } }
+  $("repTitle").textContent=preview?"RESULTS SO FAR":"SESSION REPORT"; $("repSub").textContent=preview?"YOUR SESSION IS STILL GOING":"SCREENSHOT THIS AND TURN IT IN ON CANVAS";
+  $("btnResume").style.display=preview?"block":"none"; $("btnFinal").style.display=preview?"block":"none"; $("btnAgain").style.display=preview?"none":"block"; $("btnHof2").style.display=preview?"none":"block";
+  if(!preview && tot>0){ hof.push({n:ST.name,p:ST.per,s:ST.score,pct:pct,d:ds}); hof.sort(function(a,b){ return b.s-a.s; }); if(hof.length>15) hof.length=15; lsSet("essrev_hof",hof); }
+  var rank=0; for(var i=0;i<hof.length;i++){ if(hof[i].n===ST.name && hof[i].s===ST.score && hof[i].d===ds){ rank=i+1; break; } } if(preview) rank=0;
   var hr=d.getHours(), mn=d.getMinutes(), ap=hr>=12?"PM":"AM"; hr=hr%12; if(hr===0) hr=12;
   var used=Math.round((ST.mins*60-ST.timeLeft)/60*10)/10;
   var rows="", review=[];
@@ -2527,7 +2560,7 @@ function finishSession(){
    '<div class="row"><span>Name</span><b>'+esc(ST.name)+'</b></div>'+
    '<div class="row"><span>Period</span><b>'+ST.per+'</b></div>'+
    '<div class="row"><span>Date</span><b>'+ds+' '+hr+':'+(mn<10?"0":"")+mn+' '+ap+'</b></div>'+
-   (ST.mode==="all"?'<div class="row"><span>All questions</span><b>'+ST.asked+' of '+ST.allTotal+' asked</b></div><div class="row"><span>Fixed on bonus retries</span><b class="ok">'+ST.fixed.length+' of '+(ST.fixed.length+ST.missIdx.length)+'</b></div>':ST.mode==="q"?'<div class="row"><span>Practice set</span><b>'+ST.asked+' of '+ST.qTotal+' questions</b></div>':'<div class="row"><span>Question time used</span><b>'+used+' of '+ST.mins+' min</b></div>')+
+   (ST.mode==="all"?'<div class="row"><span>All questions</span><b>'+ST.asked+' of '+ST.allTotal+' asked</b></div>'+(preview?'<div class="row"><span>Still to go</span><b>'+(ST.allTotal-ST.asked)+' new, '+ST.missIdx.length+' to fix</b></div>':'')+'<div class="row"><span>Fixed on bonus retries</span><b class="ok">'+ST.fixed.length+' of '+(ST.fixed.length+ST.missIdx.length)+'</b></div>':ST.mode==="q"?'<div class="row"><span>Practice set</span><b>'+ST.asked+' of '+ST.qTotal+' questions</b></div>':'<div class="row"><span>Question time used</span><b>'+used+' of '+ST.mins+' min</b></div>')+
    (ST.reviewed?'<div class="row"><span>Fixed on review</span><b class="ok">'+ST.fixed.length+' of '+ST.missIdx.length+'</b></div>':'')+
    '<div class="row"><span>Questions right</span><b class="ok">'+ST.right+'</b></div>'+
    '<div class="row"><span>Questions wrong</span><b class="rv">'+ST.wrong+'</b></div>'+
@@ -2541,7 +2574,7 @@ function finishSession(){
    (ST.fixed.length?'<div style="margin-top:6px;font-size:13px"><b class="ok">'+(ST.mode==="all"?"Fixed on retry":"Fixed on review")+':</b> '+esc(ST.fixed.map(function(x){ return QB[x][2]+" ("+QB[x][0]+")"; }).join(", "))+'</div>':'')+
    '</div>';
   $("repBody").innerHTML=html;
-  show("scrReport");
+  show("scrReport"); $("scrReport").scrollTop=0;
   SFX.end();
 }
 function showHof(){
