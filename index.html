@@ -2250,7 +2250,33 @@ function cwMult(t){ var w=cwState(); return t===0?1:Math.min(1.7,0.8+0.15*w.map)
 function cwCost(t,role){ var m=CLANS[cwSide(t).clan].cost, U=CWU[role]; return {g:Math.round(U.g*m),w:Math.round(U.w*m)}; }
 function cwHas(t,type){ var s=cwSide(t); for(var p in s.bld){ var b=s.bld[p]; if(type==="barracks2"){ if(b.type==="barracks" && b.lvl>=2) return p; } else if(b.type===type) return p; } return null; }
 function cwCap(t){ var s=cwSide(t), n=6; for(var p in s.bld){ if(s.bld[p].type==="farm") n+=4; } return n; }
-function cwCount(t){ var n=0, U=GM.cw.units; for(var i=0;i<U.length;i++){ if(!U[i].dead && U[i].team===t) n++; } return n; }
+function cwCount(t){ var n=0, U=GM.cw.units; for(var i=0;i<U.length;i++){ if(!U[i].dead && U[i].team===t && !U[i].hero) n++; } return n; }
+/* HERO: unlocked after your town hall falls on map 2 or higher. You start every map after that with your hero.
+   Tap anywhere on the field to send the hero there; it fights whatever is close. */
+var CWHERO={humans:{n:"SIR VALOR",spr:"paladin",sc:1.8,r:18},orcs:{n:"GRIMTUSK",spr:"orc",sc:1,r:21},monsters:{n:"NIGHTFANG",spr:"wolf",sc:1,r:21}};
+function cwHeroOn(){ var w=cwState(); return !!(w && w.heroOn && w.map>=2); }
+function cwHero(){ var U=GM.cw.units; for(var i=0;i<U.length;i++){ if(U[i].hero && !U[i].dead) return U[i]; } return null; }
+function cwMakeHero(){
+  var w=cwState(), H=CWHERO[w.me.clan], h=cwHall(0), m=w.map-1, u=cwMake(0,"melee",h.x,h.y-44*GM.S);
+  u.hero=true; u.name=H.n; u.spr=H.spr; u.sc=H.sc; u.r=H.r; u.max=u.hp=380+70*m; u.dmg=20*(1+0.12*m); u.rate=0.7; u.rng=10; u.sp=58; u.hold=true; u.dest=null;
+  return u;
+}
+function cwSpawnHero(){ var u=cwMakeHero(); GM.cw.units.push(u); burst(u.x,u.y,"#5ff5ff",24,220); SFX.right(); GM.texts.push({x:GM.W/2,y:GM.H*0.62,s:u.name+" IS READY! TAP TO MOVE",c:"#5ff5ff",life:1.8}); }
+function cwHeroStep(u,U,eb,dt){
+  var S=GM.S;
+  if(u.hp<u.max && GM.t-(u.lastHit||-9)>3) u.hp=Math.min(u.max,u.hp+8*dt);
+  if(u.dest){ var mx=u.dest.x-u.x, my=u.dest.y-u.y, md=Math.sqrt(mx*mx+my*my)||1;
+    /* on the way, stop to fight anything already in sword range, then keep going */
+    var near=null, nd=1e9; for(var k=0;k<U.length;k++){ var e=U[k]; if(e.dead||e.team===0) continue; var ex=e.x-u.x, ey=e.y-u.y, ed=Math.sqrt(ex*ex+ey*ey)-e.r*S; if(ed<u.rng*S+u.r*S*0.6+6*S && ed<nd){ nd=ed; near=e; } }
+    if(near){ u.walking=false; u.dir=near.x>u.x?1:-1; if(u.cd<=0){ u.cd=u.rate; u.swing=0.22; cwDamage(near,u.dmg); } return; }
+    if(md>5*S){ var ms=Math.min(md,u.sp*S*dt); u.x+=mx/md*ms; u.y+=my/md*ms; u.walking=true; if(Math.abs(mx)>2) u.dir=mx>0?1:-1; u.tgt=null; return; }
+    u.dest=null; u.retT=0; }
+  if(u.retT<=0 || !cwAlive(u.tgt)){ u.retT=0.3; u.tgt=cwFind(u,U,eb); }
+  var tg=u.tgt; if(!tg){ u.walking=false; return; }
+  var tr=tg.role?tg.r*S:tg.r, dx=tg.x-u.x, dy=tg.y-u.y, d=Math.sqrt(dx*dx+dy*dy)||1, reach=u.rng*S+tr+u.r*S*0.6;
+  if(d<=reach){ u.walking=false; if(Math.abs(dx)>1) u.dir=dx>0?1:-1; if(u.cd<=0){ u.cd=u.rate; u.swing=0.22; cwDamage(tg,u.dmg); } }
+  else { var sp=Math.min(d,u.sp*S*dt); u.x+=dx/d*sp; u.y+=dy/d*sp; u.walking=true; if(Math.abs(dx)>2) u.dir=dx>0?1:-1; }
+}
 function cwMake(t,role,x,y,hp){
   var s=cwSide(t), C=CLANS[s.clan], U=CWU[role], w=cwState(), ai=t===1?(1+0.12*(w.map-1)):1, spr=C.units[role];
   var mx=Math.round(U.hp*C.hp*ai);
@@ -2288,15 +2314,17 @@ function cwStart(){
   GM.cw={units:[],shots:[],wk:[[],[]],aiT:1,mineT:1,owner:-1,hallCd:[0,0],sel:null,kills:0};
   for(t=0;t<2;t++){ var s=cwSide(t); for(i=0;i<s.workers;i++) cwAddWorker(t);
     for(i=0;i<s.units.length;i++){ var su=s.units[i], nu=su.boss?cwMakeBoss(su.fx*GM.W,su.fy*GM.H,su.hp):cwMake(t,su.role,su.fx*GM.W,su.fy*GM.H,su.hp); nu.hold=!!su.hold; GM.cw.units.push(nu); } s.units=[]; }
+  GM.cw.heroT=0; if(cwHeroOn()) GM.cw.units.push(cwMakeHero());
 }
 function cwSave(){
   var w=cwState(), c=GM.cw; if(!w || !c) return;
   if(GM.cwResult==="win") GM.cwMsg='<b style="color:#ffd84d">You conquered map '+w.map+'!</b><br>Next round: map '+(w.map+1)+' against a new clan. They get tougher every map.';
   else if(GM.cwResult==="lose") GM.cwMsg='The '+CLANS[w.ai.clan].n+' destroyed your town hall.<br>Your clan rebuilds on map '+w.map+' next round.';
   else GM.cwMsg='Enemies defeated: '+c.kills+'<br>Your town hall: '+Math.ceil(w.me.hall)+'/'+w.me.hallMax+'  |  Enemy hall: '+Math.ceil(w.ai.hall)+'/'+w.ai.hallMax+'<br><b style="color:#5ff5ff">The war goes on next round!</b>';
-  if(GM.cwResult==="win"){ var nw=cwNewWar(w.me.clan,w.map+1,w.wins+1,GM.test); if(GM.test) ST.clanTest=nw; else ST.clan=nw; return; }
-  if(GM.cwResult==="lose"){ var lw=cwNewWar(w.me.clan,w.map,w.wins,GM.test); if(GM.test) ST.clanTest=lw; else ST.clan=lw; return; }
-  for(var t=0;t<2;t++){ var s=cwSide(t); s.units=[]; for(var i=0;i<c.units.length;i++){ var u=c.units[i]; if(u.dead||u.team!==t) continue; s.units.push({role:u.role,fx:u.x/GM.W,fy:u.y/GM.H,hp:u.hp,hold:u.hold,boss:!!u.boss}); } }
+  if(GM.cwResult==="lose" && w.map>=2 && !w.heroOn) GM.cwMsg+='<br><b style="color:#5ff5ff;font-size:18px">A HERO JOINS YOUR CLAN!</b><br>'+CWHERO[w.me.clan].n+' will fight for you from now on. Tap anywhere on the field to send your hero into battle.';
+  if(GM.cwResult==="win"){ var nw=cwNewWar(w.me.clan,w.map+1,w.wins+1,GM.test); nw.heroOn=!!w.heroOn; if(GM.test) ST.clanTest=nw; else ST.clan=nw; return; }
+  if(GM.cwResult==="lose"){ var lw=cwNewWar(w.me.clan,w.map,w.wins,GM.test); lw.heroOn=!!w.heroOn || w.map>=2; if(GM.test) ST.clanTest=lw; else ST.clan=lw; return; }
+  for(var t=0;t<2;t++){ var s=cwSide(t); s.units=[]; for(var i=0;i<c.units.length;i++){ var u=c.units[i]; if(u.dead||u.team!==t||u.hero) continue; s.units.push({role:u.role,fx:u.x/GM.W,fy:u.y/GM.H,hp:u.hp,hold:u.hold,boss:!!u.boss}); } }
 }
 function cwBlds(t){ var s=cwSide(t), a=[], h=cwHall(t); a.push({x:h.x,y:h.y,r:32*GM.S,hall:true,team:t}); for(var p in s.bld){ var pp=cwPadPos(t,+p); a.push({x:pp.x,y:pp.y,r:22*GM.S,pad:+p,team:t,ref:s.bld[p]}); } return a; }
 function cwAlive(o){ if(!o) return false; if(o.role) return !o.dead; var s=cwSide(o.team); return o.hall?s.hall>0:(s.bld[o.pad]===o.ref && o.ref.hp>0); }
@@ -2307,7 +2335,7 @@ function cwHallDown(t){
 }
 function cwDamage(o,d){
   var S=GM.S;
-  if(o.role){ if(o.dead) return; o.hp-=d; o.hitT=0.12; if(o.hp<=0){ o.dead=true; burst(o.x,o.y,o.team===1?"#ff8a80":"#82b1ff",10,160); if(o.boss){ burst(o.x,o.y,"#ffd84d",40,300); SFX.boom(); } if(o.team===1){ GM.cw.kills++; if(o.boss) addScore(80,o.x,o.y-30*S,o.name+" DEFEATED! +80","#ffd84d"); else addScore(4,o.x,o.y-16*S,"+4"); } } return; }
+  if(o.role){ if(o.dead) return; o.hp-=d; o.hitT=0.12; o.lastHit=GM.t; if(o.hp<=0){ o.dead=true; if(o.hero){ GM.cw.heroT=10; GM.texts.push({x:GM.W/2,y:GM.H*0.6,s:o.name+" IS DOWN! BACK IN 10s",c:"#ff8a80",life:2}); } burst(o.x,o.y,o.team===1?"#ff8a80":"#82b1ff",10,160); if(o.boss){ burst(o.x,o.y,"#ffd84d",40,300); SFX.boom(); } if(o.team===1){ GM.cw.kills++; if(o.boss) addScore(80,o.x,o.y-30*S,o.name+" DEFEATED! +80","#ffd84d"); else addScore(4,o.x,o.y-16*S,"+4"); } } return; }
   var s=cwSide(o.team);
   if(o.hall){ s.hall-=d; GM.cw.hallHit=o.team; if(o.team===1 && s.hall>0 && s.hall<=s.hallMax*0.1) cwBossOut(); if(s.hall<=0){ s.hall=0; cwHallDown(o.team); } return; }
   var b=s.bld[o.pad]; if(!b || b!==o.ref) return; b.hp-=d; b.hitT=0.15;
@@ -2327,7 +2355,9 @@ function cwUpdate(dt){
   for(t=0;t<2;t++) cwWorkers(t,dt);
   cwAI(dt);
   var eb=[cwBlds(0),cwBlds(1)];
+  if(cwHeroOn() && !cwHero()){ c.heroT-=dt; if(c.heroT<=0) cwSpawnHero(); }
   for(i=0;i<U.length;i++){ u=U[i]; if(u.dead) continue; u.ph+=dt; u.cd-=dt; if(u.hitT>0) u.hitT-=dt; if(u.swing>0) u.swing-=dt; u.retT-=dt;
+    if(u.hero){ cwHeroStep(u,U,eb[1],dt); continue; }
     if(u.retT<=0 || !cwAlive(u.tgt)){ u.retT=0.3; u.tgt=cwFind(u,U,eb[1-u.team]); }
     var tg=u.tgt, hold=(u.team===0 && cwState().stance===1) || (u.team===1 && u.hold), tx, ty, tr=0;
     if(tg){ tx=tg.x; ty=tg.y; tr=tg.role?tg.r*S:tg.r; }
@@ -2395,7 +2425,8 @@ function cwTap(x,y){
     if(res){ SFX.bad(); GM.texts.push({x:W/2,y:H*0.62,s:res,c:"#ffd84d",life:1.1}); }
     return; }
   for(i=0;i<6;i++){ var p=cwPadPos(0,i); if(Math.abs(x-p.x)<30*S && Math.abs(y-p.y)<30*S){ cwMenu(i); return; } }
-  var h=cwHall(0); if(Math.abs(x-h.x)<40*S && Math.abs(y-h.y)<36*S){ res=cwWorker(0); if(res){ SFX.bad(); GM.texts.push({x:W/2,y:H*0.62,s:res,c:"#ffd84d",life:1.1}); } }
+  var h=cwHall(0); if(Math.abs(x-h.x)<40*S && Math.abs(y-h.y)<36*S){ res=cwWorker(0); if(res){ SFX.bad(); GM.texts.push({x:W/2,y:H*0.62,s:res,c:"#ffd84d",life:1.1}); } return; }
+  var hero=cwHero(); if(hero && y>H*0.09){ hero.dest={x:x,y:Math.min(y,H*0.86)}; hero.tgt=null; burst(x,y,"#5ff5ff",8,90); tone(880,0.06,"triangle",0.06); }
 }
 function cwMenu(pad){
   var s=cwSide(0), el=$("tdMenu"), h='', b=s.bld[pad], i, C=CLANS[s.clan];
@@ -2455,6 +2486,7 @@ function drawArcherU(c,u,S){
 }
 function cwDrawUnit(c,u){
   var S=GM.S, r=u.r*S;
+  if(u.hero){ c.save(); c.shadowColor="#5ff5ff"; c.shadowBlur=16; c.strokeStyle="#5ff5ff"; c.lineWidth=3; c.beginPath(); c.ellipse(u.x,u.y+r*0.85,r*1.15,r*0.42,0,0,6.283); c.stroke(); c.restore(); }
   c.strokeStyle=TEAMC[u.team]; c.lineWidth=2.5; c.beginPath(); c.ellipse(u.x,u.y+r*0.85,r*0.95,r*0.35,0,0,6.283); c.stroke();
   if(u.boss){ c.save(); c.shadowColor="#ff5ce1"; c.shadowBlur=16; c.strokeStyle="#ff5ce1"; c.lineWidth=3; c.beginPath(); c.ellipse(u.x,u.y+r*0.85,r*1.1,r*0.4,0,0,6.283); c.stroke(); c.restore(); }
   if(u.spr==="knight"||u.spr==="paladin"){ var sc=u.sc||(u.spr==="paladin"?1.45:1); c.save(); c.translate(u.x,u.y); c.scale(sc,sc); if(u.hitT>0) c.globalAlpha=0.6; drawKnight(c,{x:0,y:0,face:u.dir,walking:u.walking,ph:u.ph,swing:u.swing>0?u.swing:0,hp:1,max:1},S); c.restore(); c.globalAlpha=1; }
@@ -2462,6 +2494,8 @@ function cwDrawUnit(c,u){
   else drawMon(c,{x:u.x,y:u.y,r:r,ph:u.walking||u.fly?u.ph:0,k:u.spr,dir:u.dir,hitT:u.hitT,hp:u.boss?u.hp:1,max:u.boss?u.max:1,boss:!!u.boss,fly:!!u.fly});
   if(u.boss && u.spr==="paladin"){ var cy=u.y-r*2.6; c.fillStyle="#ffd84d"; c.beginPath(); c.moveTo(u.x-9*S,cy+6*S); c.lineTo(u.x-9*S,cy-4*S); c.lineTo(u.x-4*S,cy+1*S); c.lineTo(u.x,cy-6*S); c.lineTo(u.x+4*S,cy+1*S); c.lineTo(u.x+9*S,cy-4*S); c.lineTo(u.x+9*S,cy+6*S); c.fill(); }
   if(u.boss) return;
+  if(u.hero){ var hy=u.y-r*(u.spr==="paladin"?2.4:1.9), hb=40*S; c.fillStyle="rgba(0,0,0,0.65)"; c.fillRect(u.x-hb/2,hy,hb,5*S); c.fillStyle="#5ff5ff"; c.fillRect(u.x-hb/2,hy,hb*Math.max(0,u.hp/u.max),5*S);
+    c.font="bold "+Math.round(10*S)+"px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.lineWidth=3; c.strokeStyle="#000"; c.strokeText("\u2605 "+u.name,u.x,hy-8*S); c.fillStyle="#5ff5ff"; c.fillText("\u2605 "+u.name,u.x,hy-8*S); return; }
   if(u.hp<u.max){ var bw=Math.max(18*S,r*1.8), by=u.y-r*1.9; c.fillStyle="rgba(0,0,0,0.6)"; c.fillRect(u.x-bw/2,by,bw,3.5*S); c.fillStyle=TEAMC[u.team]; c.fillRect(u.x-bw/2,by,bw*Math.max(0,u.hp/u.max),3.5*S); }
 }
 function cwDrawWorker(c,k,t,S){
@@ -2490,6 +2524,8 @@ function cwDraw(c){
   for(t=0;t<2;t++){ var s=cwSide(t); for(var p in s.bld) cwDrawBld(c,t,+p,s.bld[p],S); }
   cwDrawHall(c,0,S);
   for(t=0;t<2;t++) for(i=0;i<GM.cw.wk[t].length;i++) cwDrawWorker(c,GM.cw.wk[t][i],t,S);
+  var hero=cwHero(); if(hero && hero.dest){ c.strokeStyle="rgba(95,245,255,0.6)"; c.lineWidth=2; c.setLineDash([4,6]); c.beginPath(); c.moveTo(hero.x,hero.y); c.lineTo(hero.dest.x,hero.dest.y); c.stroke(); c.setLineDash([]); drawRallyFlag(c,hero.dest.x,hero.dest.y,S); }
+  if(cwHeroOn() && !hero){ var hh=cwHall(0); c.font="bold "+Math.round(12*S)+"px sans-serif"; c.textAlign="center"; c.fillStyle="#5ff5ff"; c.fillText("Hero back in "+Math.ceil(GM.cw.heroT),hh.x,hh.y-78*S); }
   var U=GM.cw.units.slice().sort(function(a,b){ return a.y-b.y; }); for(i=0;i<U.length;i++) cwDrawUnit(c,U[i]);
   for(i=0;i<GM.cw.shots.length;i++){ var sh=GM.cw.shots[i]; if(sh.k==="tower"||sh.k==="archer"||sh.k==="skeleton"){ c.strokeStyle=sh.k==="skeleton"?"#e0e0e0":"#4e342e"; c.lineWidth=2; c.beginPath(); c.moveTo(sh.x,sh.y); c.lineTo(sh.x-Math.cos(sh.a||0)*9*S,sh.y-Math.sin(sh.a||0)*9*S); c.stroke(); } else { c.fillStyle="#8d6e63"; c.beginPath(); c.arc(sh.x,sh.y,3*S,0,6.283); c.fill(); } }
   /* top label + bottom bar */
@@ -2511,7 +2547,7 @@ function cwDraw(c){
 }
 function cwIntro(){
   var ex=$("gExtra"), w=cwState(), h='';
-  if(w){ h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">You are the <b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b> vs the <b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>Gold <b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; Wood <b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; Wins '+w.wins+'<br><span style="color:#ff8a80">Map '+w.map+': '+(w.map>1?'enemy units are '+Math.round(12*(w.map-1))+'% stronger, their town hall is tougher, and they start with more gold and buildings.':'the first enemy is the easiest. Every map you win, the next one is harder.')+'</span> When their town hall drops to 10%, their boss <b>'+CWBOSS[w.ai.clan].n+'</b> comes out!</div></div>'; ex.innerHTML=h; return; }
+  if(w){ h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">You are the <b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b> vs the <b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>Gold <b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; Wood <b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; Wins '+w.wins+'<br><span style="color:#ff8a80">Map '+w.map+': '+(w.map>1?'enemy units are '+Math.round(12*(w.map-1))+'% stronger, their town hall is tougher, and they start with more gold and buildings.':'the first enemy is the easiest. Every map you win, the next one is harder.')+'</span> When their town hall drops to 10%, their boss <b>'+CWBOSS[w.ai.clan].n+'</b> comes out!'+(cwHeroOn()?'<br><b style="color:#5ff5ff">&#9733; Your hero '+CWHERO[w.me.clan].n+' fights with you. Tap anywhere on the field to send them.</b>':'')+'</div></div>'; ex.innerHTML=h; return; }
   $("goBtn").style.display="none";
   h='<div class="lbl" style="margin-top:6px">Choose your clan</div>';
   for(var k in CLANS){ h+='<div class="tdb" id="cwC_'+k+'" style="text-align:left"><span><b class="tn" style="font-size:17px">'+CLANS[k].n+'</b><br><small>'+CLANS[k].d+' Units: '+CLANS[k].names.melee+', '+CLANS[k].names.ranged+', '+CLANS[k].names.big+'.</small></span><b>&#9654;</b></div>'; }
