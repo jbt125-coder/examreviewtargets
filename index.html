@@ -46,6 +46,8 @@ input[type=text]:focus{border-color:#00e5ff}
 #fb{display:none;padding:12px;border-radius:12px;margin-top:6px;font-size:15px;line-height:1.35}
 #fb.good{background:#0d3d22;border:2px solid #39ff88}
 #fb.bad{background:#3d0d18;border:2px solid #ff3b5c}
+#hintBox{padding:12px;border-radius:12px;margin:6px 0;font-size:14px;line-height:1.4;background:#2a2410;border:2px solid #ffd84d;color:#fff3c4}
+#hintBox .h{font-weight:900;color:#ffd84d;margin-bottom:3px}
 #fb .h{font-size:18px;font-weight:900;margin-bottom:4px}
 table.dt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 8px 0}
 table.dt th{background:#1b2652;color:#8fb3ff;padding:5px 3px;font-size:11px}
@@ -113,8 +115,10 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
     <div class="grid" id="perGrid"></div>
   </div>
   <div class="panel">
-    <div class="lbl">How long will you play?</div>
+    <div class="lbl">How will you play?</div>
+    <div class="grid" style="margin-bottom:6px"><div class="pill" id="modeTime">By time</div><div class="pill" id="modeQ">By questions</div></div>
     <div class="grid" id="timeGrid"></div>
+    <div class="note" id="modeNote" style="margin-top:6px"></div>
   </div>
   <div class="panel">
     <div class="lbl">Sections to review</div>
@@ -143,6 +147,8 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
     <div id="qChips"></div>
     <div id="qText"></div>
     <div id="qTable"></div>
+    <div class="btn dark" id="btnHint" style="display:none;padding:10px;font-size:16px;margin:4px 0 6px 0">&#128161; HINT</div>
+    <div id="hintBox" style="display:none"></div>
     <div id="qOpts"></div>
     <div id="fb"></div>
   </div>
@@ -170,6 +176,9 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
   <div id="gOver" style="display:none"></div>
   <div id="tdMenu" style="display:none"></div>
 </div>
+
+<!-- PRACTICE SET DONE -->
+<div class="scr" id="scrDone" style="display:none"><div id="doneBody"></div></div>
 
 <!-- REPORT -->
 <div class="scr" id="scrReport" style="display:none">
@@ -357,10 +366,173 @@ var QB = [
 ["2.4",L151,"#62","To confirm an ancient global warming event, the BEST study would:","Compare several proxy types (ice cores, sediments, fossils) from many places around the world","Study one tree in one town","Look at this year's weather","Use a single fossil","Several types of evidence plus wide geographic coverage make the strongest test."],
 ["2.4",L151,"#62","Which pattern would SUPPORT an ancient global warming event?","Warm-climate fossils and chemical signs of warming at the same time in many places","Warming at only one location","Different ages at every location","Colder layers everywhere","A matching signal at the same time worldwide supports a global event."]
 ];
+/* one hint per question, same order as QB; shown in missed-question review */
+var QHINT=[
+"Think about water moving DOWN into the ground. Which words mean 'soaking in' and 'refilling' underground water?",
+"Plants 'breathe out' water. The word sounds a bit like 'perspiration' for plants.",
+"What warms the ocean and the ground every day? It is not inside the Earth.",
+"Warm air holding vapor rises. What happens to air as it goes higher, and what does vapor need to cling to?",
+"Florida has two coasts. Picture strong sun plus a breeze coming in from each side and meeting in the middle.",
+"Evaporation stores energy in water vapor. When vapor turns back to liquid, that stored energy comes out. Does that help or hurt the storm?",
+"Can water soak through pavement? If it can't soak in, where does it go?",
+"Wetlands and forests act like a sponge. What does a sponge do with water, and what does that mean for floods?",
+"Florida's coast is surrounded by salty seawater. If you pull out too much fresh groundwater, what could flow in to replace it?",
+"Where does most Florida drinking water come from? Watering lawns uses that same supply.",
+"Cold, heavy air shoves warm air up fast. Fast-rising air makes strong storms. What is that front called?",
+"Warm air slides up gently over cool air. Gentle lifting gives gentle weather. What follows after it passes?",
+"The key words are 'not moving'. Which front name means staying in place?",
+"'Occluded' means 'closed off'. One front catches up to another and lifts the warm air off the ground. Which front is faster?",
+"In a high, air sinks. Sinking air warms and dries. Can clouds form easily in dry, sinking air?",
+"In a low, air rises. What happens to rising air's temperature, and what does cooling do to water vapor?",
+"Before the front arrives, you are still in the warm air mass. Is pressure rising or falling as a low approaches? Which direction do Florida winds come from ahead of a front?",
+"Behind a cold front, the cold air mass has arrived. Is cold air humid or dry? Which direction does it come from?",
+"Radar bounces signals off things in the air. What falls from clouds that radar can 'see'?",
+"Satellites look down from space. What can they see that covers huge areas from above?",
+"Look at the first and last rows for sea-surface temp, humidity, and wind. Is each number bigger or smaller on Day 5?",
+"Find the pressure column. Compare the Day 1 number with the Day 5 number.",
+"Lower pressure at the center of a storm usually goes with stronger winds. Check what happened to the wind as pressure fell.",
+"The table is in km/h, not mph. 1 km/h is about 0.62 mph. Multiply 120 by 0.62.",
+"Look at the pressure and wind columns side by side. When one goes down, what does the other do?",
+"Check every column: as pressure drops, what are SST, humidity, and wind doing at the same time?",
+"If the trends keep going the same direction one more day, pressure keeps ___ and wind keeps ___.",
+"A storm is powered by warm, moist air from the ocean. What would cut off that supply?",
+"Which two measurements directly describe how strong a storm is? One is about air pushing down, the other about air moving.",
+"The categories are listed in mph. What is being measured in mph?",
+"The hurricane line starts at 74 mph. Category 2 starts at 96 mph. Where does about 75 mph fall?",
+"A PHYSICAL model is something you can build and touch, like a small-scale version of the real thing. A photo is not a model.",
+"Mathematical models are equations. Why would you need a computer to solve millions of equations quickly?",
+"'Local' means a small area. Which model has its data points packed close together?",
+"A regional model zooms in on a small area. What might it miss because it isn't looking far away?",
+"Forecasters keep getting new measurements every day. What happens to a prediction when you get newer data?",
+"Small mistakes in a forecast grow over time. Is a short or long forecast more reliable?",
+"What happens to warm water at the surface, and what does that add to the air above?",
+"Start with the ocean: water must evaporate first. Then air rises, then vapor condenses and releases heat. Find the choice in that order.",
+"A hurricane's fuel comes from the ocean. What does it lose when it moves over land?",
+"Warmer water evaporates more. More vapor means more of what energy when it condenses?",
+"Wind is air moving from high pressure to low pressure. What happens when the difference gets bigger?",
+"Think of letting air out of a balloon: air rushes from where pressure is higher to where it is lower.",
+"Hurricanes need warm water AND the Coriolis effect to spin. The Coriolis effect is zero right at the equator.",
+"Northern Hemisphere: lows and highs spin opposite ways. Lows spin the same way as a hurricane seen on a satellite image.",
+"Hurricanes don't steer themselves. Winds high in the atmosphere push them along like a leaf on a stream.",
+"When the Sun and Moon line up, their pulls add together. Does that make the tides bigger or smaller?",
+"At a right angle, the Sun's and Moon's pulls partly cancel. Does that make the difference between high and low tide big or small?",
+"Storm surge is extra water added on top of the normal tide. What if the tide is already high?",
+"'Surge' means a sudden rise. What could push ocean water up onto land during a storm?",
+"The ground is already soaked and it's a spring tide. Which danger involves water with nowhere to go?",
+"Most hurricane deaths are caused by water. What is the safest choice before the storm hits?",
+"To support 'warmer seas make stronger storms', you need data that compares water temperature with storm strength.",
+"Which choice depends on where people build houses instead of how strong the storm actually was?",
+"Satellites, stations, history, and models each have blind spots. What happens when you combine them?",
+"Which tool can see the ENTIRE storm at once from very high up?",
+"An observation is something seen or measured directly right now. Which choice is just reporting what an instrument shows?",
+"An inference is a conclusion or prediction built from evidence. Look for words like 'because' or 'probably'.",
+"Rain picks up a gas from the air that makes a weak acid. It's the same gas we breathe out.",
+"Acidic water slowly dissolves limestone and leaves empty spaces. What happens if the roof over an empty space gets too thin?",
+"Limestone is made of calcium carbonate, the same material as seashells.",
+"If limestone comes from shells in the sea, what must have covered Florida for a very long time?",
+"Rain reaches the aquifer by soaking in, not by running off. Follow the water from the sky into the soil and down.",
+"A good aquifer must store and move water. What does limestone have lots of that can hold water?",
+"Underground water helps hold up cave roofs. What happens to that support when the water is pumped out?",
+"Which choice protects the ground instead of putting stress on it or removing water?",
+"The danger is underground. What two hidden things should they check before building?",
+"You need tools that can 'see' underground or bring up samples from deep in the rock.",
+"The decision is about what's under the ground. Which choice lists maps and data about rock, sinkholes, and water?",
+"If science shows the ground is risky, should the city ignore it or use it to protect people?",
+"'Cryo' means cold or frozen. Which sphere includes all the ice?",
+"The two main gases are nitrogen and oxygen. Nitrogen is by far the largest share.",
+"'Geo' means Earth. Which sphere is the solid, rocky part?",
+"Look for the solid Earth putting material INTO the air.",
+"Carbon goes from the air into plants. Which sphere is air, and which is living things?",
+"Sand is tiny pieces of broken rock. Which sphere is rock?",
+"Storms make wind, and wind makes waves. Which spheres are air and water?",
+"Your feet are touching the hot sand directly. Which kind of heat transfer needs direct contact?",
+"Space is empty, with no matter. Which heat transfer can travel through nothing?",
+"Step 1: energy travels through space. Step 2: touching heats the air. Step 3: warm air rises. Name each step.",
+"Conduction needs touching, convection needs a fluid. Which one works in empty space?",
+"Convection is warm fluid rising and cool fluid sinking. What does rising, cooling, moist air build?",
+"Released heat warms the air around it. Does warmer air rise faster or slower?",
+"Water has a high specific heat, so it warms up slowly. Which warms faster in the afternoon sun: land or water?",
+"Air over hot land rises. Something has to replace that rising air. Where does the cooler air come from?",
+"Sand belongs to one sphere; the waves that moved it belong to another. Which sphere did the moving?",
+"The sand was removed and carried away by waves. What is the word for wearing away and moving sediment?",
+"Think about what blows across the ocean's surface and drags the water along.",
+"Coriolis bends things to the RIGHT in the Northern Hemisphere. Turning right all the way around makes which direction?",
+"Dense water sinks. What makes water denser: warmer or colder? Fresher or saltier?",
+"Things sink when they are heavier for their size. What is that property called?",
+"'Thermo' means heat and 'haline' means salt. Together they control density.",
+"The conveyor belt moves water around the world. What does warm water from the equator carry toward the poles?",
+"Warm water heats the air above it and evaporates more. Hotter and more evaporation means what kind of climate?",
+"Cold water cools the air and doesn't evaporate much. Cooler and less moisture means what kind of climate?",
+"Same latitude means the same sunlight. So what else near the coast could make one warmer than the other?",
+"Which famous warm current flows from the Gulf of Mexico across the Atlantic toward Europe?",
+"City A is next to a current coming from the tropics. City B is next to a current coming down from the north.",
+"The Canary Current is a COLD current. Cold currents usually flow from the poles toward the equator.",
+"Think of shining a flashlight straight down versus at an angle. Near the poles, sunlight hits the curved Earth at an angle.",
+"Air rises up one side of a mountain and drops its rain there. What is left for the other side?",
+"Currents are moving water that is warm or cold. What does that water do to the air above it?",
+"Think of climbing a tall mountain. Does it get warmer or colder as you go up?",
+"Even near the equator, very high places can be cold. Think about how thin the air is up there.",
+"If latitude is the same, look for the choice that lists several OTHER climate factors.",
+"Leeward is the side the wind blows toward after crossing the mountain. The air already dropped its rain on the other side.",
+"Higher elevation is colder, and being far from the ocean means no moderating water. Which city has both?",
+"Compare the numbers: one city is much higher and much farther from the ocean.",
+"The ocean warms and cools slowly. How does that change a coastal city's winters and summers?",
+"This property describes how much energy it takes to change something's temperature.",
+"Climate is the long-term average, usually 30 years or more. Which choice talks about an average over many years?",
+"Weather is short-term: what's happening right now in one place.",
+"'External' means coming from outside Earth. Which choice involves Earth's path around the Sun?",
+"'Internal' means coming from inside the Earth system. Which choice comes from the planet itself?",
+"Where the air touches the sea, CO2 can mix into the water. What happens to a gas when it goes into water?",
+"CO2 plus water makes carbonic acid. What happens to shells in more acidic water?",
+"Fossil fuels are coal, oil, and gas. What do we do to them that releases their carbon?",
+"Acidic water dissolves limestone. Where does that dissolved carbon end up?",
+"Phytoplankton are tiny ocean plants. What process uses CO2, and what happens to them when they die?",
+"Release means putting CO2 back into the air. Which processes do living things and fires do?",
+"Store means pulling carbon out of the air and locking it away. Which process do plants use, and what happens when things get buried?",
+"Shells are made of calcium carbonate. Over millions of years they pile up and get pressed together into rock.",
+"Limestone holds huge amounts of carbon for a very long time. Is it a place that stores carbon or releases it?",
+"CO2 is a greenhouse gas. What do greenhouse gases do with heat?",
+"More acidic water makes calcium carbonate hard to build. What do corals and shellfish build with it?",
+"A sink 'drains' carbon out of the air. Does it take in more or release more?",
+"A source releases carbon into the air. Look for two things that both put CO2 into the atmosphere.",
+"Trees grow more in good years. What kind of years make trees grow a lot?",
+"Think about how old the oldest trees are, and where trees can grow.",
+"Each layer settles at a different time. What tiny things in the layer can tell you about plants and climate?",
+"An observation is just the measurement, with no explanation. Which choice is a number someone measured?",
+"An inference explains what a measurement means. Look for the word 'probably' or an explanation.",
+"One place could change for a local reason. What do matching records from many places tell you?",
+"Antarctica and Greenland are at opposite ends of the Earth. If both show cooling at once, how big was it?",
+"The bubbles are tiny samples of something from long ago. What is trapped inside a bubble?",
+"Low CO2 matches cold periods. Which choice gives the low number?",
+"The question describes Earth's tilt changing. Which cycle name means tilt?",
+"This cycle changes the SHAPE of Earth's orbit, from rounder to more oval.",
+"Orbital cycles don't change the Sun itself. They change WHERE and WHEN sunlight hits Earth.",
+"Particles high in the sky act like a shade. What do they block from reaching the ground?",
+"Ash and sulfur particles don't stay up forever. What happens to them after a few years?",
+"Tropical plants can't grow in ice. So what must have been different about this place long ago?",
+"To strengthen an inference, find MORE independent evidence from the same time period.",
+"Look at the peaks and dips on the graph. Do the two lines go up and down at the same time?",
+"Two things moving together doesn't mean one causes the other. Could something else be causing both?",
+"The strongest study uses MANY kinds of evidence from MANY places around the world.",
+"For a GLOBAL event, the signal should show up at the same time in many places."
+];
+/* short topic reviews shown by the Hint button in missed-question review */
+var TOPIC={
+"1.1":"The Sun powers the water cycle. Evaporation and transpiration put water vapor in the air. Rising vapor cools and condenses into clouds, releasing latent heat. Rain either infiltrates (soaks in and recharges the aquifer) or becomes runoff. Pavement causes more runoff; wetlands and forests let water soak in. Over-pumping lowers the water table and can pull saltwater into coastal wells.",
+"1.2":"Cold fronts: fast-rising air, storms, then cooler, drier air with northwest winds and rising pressure. Warm fronts: steady light rain, then warmer air. Stationary fronts don't move; occluded fronts form when a cold front catches a warm front. Highs = sinking air, clear skies. Lows = rising air, clouds, rain. Radar shows precipitation; satellites show clouds over large areas. Lower pressure means a stronger storm and faster wind. Hurricane categories use sustained wind (Category 1 starts at 74 mph; 1 km/h is about 0.62 mph). Physical models are hands-on; computer models solve equations. Forecasts are best 1 to 3 days out.",
+"1.3":"Hurricanes form over warm ocean water (80 F or more), about 5 to 20 degrees from the equator. Warm water evaporates, moist air rises, condensation releases latent heat, and pressure drops. Wind blows from high to low pressure, and a bigger difference means faster wind. Northern Hemisphere lows spin counterclockwise, and steering winds push storms along. Storms weaken over land or cool water. Storm surge is seawater pushed ashore and is worst during a spring tide (Sun, Moon and Earth lined up). An observation is seen or measured; an inference is a conclusion from it.",
+"1.4":"Rain absorbs CO2 and becomes weak carbonic acid, which slowly dissolves limestone. Florida's limestone formed from marine shells when shallow seas covered the state. Dissolving makes caves, and thin cave roofs collapse into sinkholes. Rain reaches the Floridan Aquifer by infiltration through porous limestone. Pumping out groundwater removes support for cave roofs. Builders check for caves with ground-penetrating radar, test borings, sinkhole maps and groundwater data.",
+"1.5":"Earth's spheres: atmosphere (air, about 78% nitrogen and 21% oxygen), hydrosphere (liquid water), cryosphere (ice), geosphere (rock, sand, soil, interior) and biosphere (living things). Heat moves by radiation (waves, no matter needed, like sunlight), conduction (direct contact) and convection (warm fluid rising). Latent heat from condensation powers storms. Water has a high specific heat, so land heats faster than water, which causes sea breezes. Waves eroding a beach are the hydrosphere moving the geosphere.",
+"2.1":"Surface currents are pushed by global winds and bent by the Coriolis effect (to the right in the Northern Hemisphere, making clockwise gyres). Deep currents are driven by density: cold, salty water is densest and sinks. This thermohaline circulation (the global conveyor belt) carries heat from the equator toward the poles. Warm currents like the Gulf Stream make coasts warmer and wetter; cold currents like the Canary and Peru Currents make coasts cooler and drier.",
+"2.2":"Climate factors: latitude (sunlight is spread out on the curved Earth near the poles), elevation (higher is colder), distance from water (water's high specific heat keeps coasts mild), ocean currents (carry heat) and mountains (rain shadow: wet windward side, dry leeward side). Weather is short-term conditions; climate is the average over 30 or more years. External climate drivers come from space (Earth's orbit, solar output). Internal drivers come from Earth (volcanoes, ocean circulation, greenhouse gases).",
+"2.3":"Carbon moves between the air, ocean, living things and rock. Sources release carbon (respiration, burning fuels, volcanoes). Sinks store it (photosynthesis, forests, oceans, limestone, burial). CO2 dissolves into seawater and forms carbonic acid, so ocean acidification makes it hard for corals and shellfish to build shells. Phytoplankton take in CO2 and carry carbon to the seafloor when they die. Marine shells become limestone, a long-term carbon sink. More CO2 in the air traps more heat.",
+"2.4":"Proxy evidence for past climate: tree rings (wide = warm and wet; only a few thousand years), sediment layers (pollen, tiny fossils, chemistry) and ice cores (air bubbles hold ancient CO2; cold glacial periods had about 180 to 200 ppm). Records from many places show whether a change was global. Milankovitch cycles change how sunlight reaches Earth: tilt about every 41,000 years, orbit shape (eccentricity) about every 100,000 years. Volcanic particles cool Earth only for a year or two. CO2 and temperature rise and fall together, but correlation alone doesn't prove cause."
+};
+
 
 /* ===== UTIL ===== */
 function $(id){ return document.getElementById(id); }
-function show(id){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport"]; for(var i=0;i<a.length;i++){ $(a[i]).style.display = (a[i]===id)?"block":"none"; } if(id!=="scrGame"){ $(id).scrollTop=0; } }
+function show(id){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport","scrDone"]; for(var i=0;i<a.length;i++){ $(a[i]).style.display = (a[i]===id)?"block":"none"; } if(id!=="scrGame"){ $(id).scrollTop=0; } }
 function tap(el, fn){ var used=false, sx=0, sy=0, mv=false; el.addEventListener("touchstart", function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; mv=false; }, false); el.addEventListener("touchmove", function(e){ var t=e.touches[0]; if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10) mv=true; }, false); el.addEventListener("touchend", function(e){ used=true; if(mv) return; e.preventDefault(); au(); fn(e); }, false); el.addEventListener("click", function(e){ if(used){ used=false; return; } au(); fn(e); }, false); }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function rnd(a,b){ return a+Math.random()*(b-a); }
@@ -392,15 +564,15 @@ var SFX={
 };
 
 /* ===== STATE ===== */
-var ST = { name:"", per:0, mins:10, secs:{}, score:0, quizPts:0, gamePts:0, right:0, wrong:0, round:0, inRound:0, roundRight:0, timeLeft:0, timeUp:false, used:{}, retry:[], qCount:0, secStats:{}, missed:[], games:[], timer:null, cur:null, answered:false, quitArm:0 };
+var ST = { name:"", per:0, mins:10, mode:"time", qTotal:20, asked:0, missIdx:[], revList:[], revPos:0, reviewing:false, fixed:[], secs:{}, score:0, quizPts:0, gamePts:0, right:0, wrong:0, round:0, inRound:0, roundRight:0, timeLeft:0, timeUp:false, used:{}, retry:[], qCount:0, secStats:{}, missed:[], games:[], timer:null, cur:null, answered:false, quitArm:0 };
 for(var si=0;si<SECS.length;si++){ ST.secs[SECS[si].id]=true; }
 
 /* ===== TITLE ===== */
 function buildTitle(){
   var pg=$("perGrid"); pg.innerHTML="";
   for(var p=1;p<=8;p++){ (function(p){ var d=document.createElement("div"); d.className="pill"; d.textContent=p; d.id="per"+p; tap(d,function(){ ST.per=p; for(var k=1;k<=8;k++){ $("per"+k).className="pill"+(k===p?" on":""); } SFX.click(); checkStart(); }); pg.appendChild(d); })(p); }
-  var tg=$("timeGrid"); tg.innerHTML=""; var tm=[5,10,15,20];
-  for(var i=0;i<tm.length;i++){ (function(m){ var d=document.createElement("div"); d.className="pill"+(m===ST.mins?" on":""); d.textContent=m+" min"; d.id="tm"+m; tap(d,function(){ ST.mins=m; for(var k=0;k<tm.length;k++){ $("tm"+tm[k]).className="pill"+(tm[k]===m?" on":""); } SFX.click(); }); tg.appendChild(d); })(tm[i]); }
+  tap($("modeTime"),function(){ ST.mode="time"; SFX.click(); drawModeGrid(); checkStart(); });
+  tap($("modeQ"),function(){ ST.mode="q"; SFX.click(); drawModeGrid(); checkStart(); });
   drawSecList();
   tap($("selAll"),function(){ setSecs(0); });
   tap($("selU1"),function(){ setSecs(1); });
@@ -411,20 +583,37 @@ function buildTitle(){
   tap($("btnHof2"), showHof);
   tap($("btnAgain"), function(){ show("scrTitle"); });
   tap($("btnNext"), nextStep);
+  tap($("btnHint"), showHint);
   tap($("btnQuit"), quitTap);
   tap($("cog"), openSettings);
   /* fill in the name and period from last time */
   var last=lsGet("essrev_last",null);
-  if(last){ if(last.name) $("inName").value=last.name; if(last.per>=1 && last.per<=8){ ST.per=last.per; $("per"+last.per).className="pill on"; } }
-  checkStart();
+  if(last){ if(last.name) $("inName").value=last.name; if(last.per>=1 && last.per<=8){ ST.per=last.per; $("per"+last.per).className="pill on"; } if(last.mode) ST.mode=last.mode; if(last.mins) ST.mins=last.mins; if(last.q) ST.qTotal=last.q; }
+  drawModeGrid(); checkStart();
 }
-function setSecs(u){ for(var i=0;i<SECS.length;i++){ ST.secs[SECS[i].id] = (u===0 || SECS[i].u===u); } SFX.click(); drawSecList(); checkStart(); }
+function poolSize(){ var n=0; for(var k=0;k<QB.length;k++){ if(ST.secs[QB[k][0]]) n++; } return n; }
+function drawModeGrid(){
+  $("modeTime").className="pill"+(ST.mode!=="q"?" on":""); $("modeQ").className="pill"+(ST.mode==="q"?" on":"");
+  var tg=$("timeGrid"); tg.innerHTML="";
+  if(ST.mode==="q"){
+    var avail=poolSize(), qs=[10,20,30];
+    if(ST.qTotal>avail){ ST.qTotal=0; for(var a=0;a<qs.length;a++){ if(qs[a]<=avail) ST.qTotal=qs[a]; } }
+    for(var i=0;i<qs.length;i++){ (function(n){ var d=document.createElement("div"); var off=n>avail; d.className="pill"+(n===ST.qTotal?" on":"")+(off?" dis":""); d.textContent=n+" questions"; d.style.fontSize="14px"; if(off) d.style.opacity="0.3";
+      tap(d,function(){ if(n>poolSize()) return; ST.qTotal=n; SFX.click(); drawModeGrid(); checkStart(); }); tg.appendChild(d); })(qs[i]); }
+    $("modeNote").textContent=avail+" questions in the sections you picked. 5 questions, then a bonus game. At the end you can retry the ones you missed, with hints.";
+  } else {
+    var tm=[5,10,15,20];
+    for(var t=0;t<tm.length;t++){ (function(m){ var d=document.createElement("div"); d.className="pill"+(m===ST.mins?" on":""); d.textContent=m+" min"; tap(d,function(){ ST.mins=m; SFX.click(); drawModeGrid(); }); tg.appendChild(d); })(tm[t]); }
+    $("modeNote").textContent="Answer questions until time runs out. The clock stops while you play bonus games.";
+  }
+}
+function setSecs(u){ for(var i=0;i<SECS.length;i++){ ST.secs[SECS[i].id] = (u===0 || SECS[i].u===u); } SFX.click(); drawSecList(); drawModeGrid(); checkStart(); }
 function drawSecList(){
   var box=$("secList"); box.innerHTML="";
-  for(var i=0;i<SECS.length;i++){ (function(s){ var d=document.createElement("div"); var on=ST.secs[s.id]; d.className="sec"+(on?" on":""); d.innerHTML='<div class="chk">'+(on?"&#10003;":"")+'</div><span class="secid">'+s.id+'</span>'+esc(s.name); tap(d,function(){ ST.secs[s.id]=!ST.secs[s.id]; SFX.click(); drawSecList(); checkStart(); }); box.appendChild(d); })(SECS[i]); }
+  for(var i=0;i<SECS.length;i++){ (function(s){ var d=document.createElement("div"); var on=ST.secs[s.id]; d.className="sec"+(on?" on":""); d.innerHTML='<div class="chk">'+(on?"&#10003;":"")+'</div><span class="secid">'+s.id+'</span>'+esc(s.name); tap(d,function(){ ST.secs[s.id]=!ST.secs[s.id]; SFX.click(); drawSecList(); drawModeGrid(); checkStart(); }); box.appendChild(d); })(SECS[i]); }
 }
 function anySec(){ for(var k in ST.secs){ if(ST.secs[k]) return true; } return false; }
-function checkStart(){ var ok = $("inName").value.replace(/\s/g,"").length>=2 && ST.per>0 && anySec(); $("btnStart").className="btn"+(ok?"":" dis"); return ok; }
+function checkStart(){ var ok = $("inName").value.replace(/\s/g,"").length>=2 && ST.per>0 && anySec() && (ST.mode!=="q" || (ST.qTotal>0 && ST.qTotal<=poolSize())); $("btnStart").className="btn"+(ok?"":" dis"); return ok; }
 
 /* ===== SESSION ===== */
 function histKey(){ return "essrev_hist_"+ST.name.toLowerCase().replace(/[^a-z0-9]/g,"")+"_"+ST.per; }
@@ -432,26 +621,28 @@ function startSession(){
   if(!checkStart()) return;
   try{ $("inName").blur(); }catch(e){}
   ST.name=$("inName").value.replace(/^\s+|\s+$/g,"");
-  lsSet("essrev_last",{name:ST.name,per:ST.per});
+  lsSet("essrev_last",{name:ST.name,per:ST.per,mode:ST.mode,mins:ST.mins,q:ST.qTotal});
   ST.score=0; ST.quizPts=0; ST.gamePts=0; ST.right=0; ST.wrong=0; ST.round=1; ST.inRound=0; ST.roundRight=0; ST.used={}; ST.retry=[]; ST.qCount=0; ST.secStats={}; ST.missed=[]; ST.games=[]; ST.timeUp=false; ST.quitArm=0; ST.roundRes=[]; ST.td={wave:1,towers:{},walls:0,gold:100};
   ST.hist=lsGet(histKey(),{});
-  ST.timeLeft=ST.mins*60; ST.start=new Date();
+  ST.timeLeft=ST.mins*60; ST.start=new Date(); ST.asked=0; ST.missIdx=[]; ST.revList=[]; ST.revPos=0; ST.reviewing=false; ST.fixed=[]; ST.reviewed=false;
   if(ST.timer) clearInterval(ST.timer);
-  ST.timer=setInterval(tick,1000);
+  if(ST.mode!=="q") ST.timer=setInterval(tick,1000);
   SFX.end();
   showQuestion();
 }
 function tick(){
   if(ST.timeUp) return;
+  var cs=curScr(); if(cs==="scrPick"||cs==="scrGame") return;
   ST.timeLeft-=1;
   if(ST.timeLeft<=0){ ST.timeLeft=0; ST.timeUp=true; }
   updTop();
 }
+function roundSize(){ return ST.mode==="q"?5:4; }
 function updTop(){
-  var t=mmss(ST.timeLeft)+(ST.timeUp?" UP":"");
+  var t=ST.reviewing?("Review "+Math.min(ST.revPos+1,ST.revList.length)+"/"+ST.revList.length):(ST.mode==="q"?("Q "+Math.min(ST.asked,ST.qTotal)+"/"+ST.qTotal):(mmss(ST.timeLeft)+(ST.timeUp?" UP":"")));
   $("qTime").textContent=t; $("pTime").textContent=t;
   $("qScore").textContent=ST.score; $("pScore").textContent=ST.score;
-  $("qRound").textContent="Round "+ST.round; $("pRound").textContent="Round "+ST.round;
+  $("qRound").textContent=ST.reviewing?"Review":"Round "+ST.round; $("pRound").textContent="Round "+ST.round;
 }
 
 /* ===== QUESTION PICKING ===== */
@@ -462,7 +653,7 @@ function secMiss(id){
 }
 function pickQ(){
   ST.qCount++;
-  for(var i=0;i<ST.retry.length;i++){ if(ST.retry[i].due<=ST.qCount){ var idx=ST.retry[i].i; ST.retry.splice(i,1); return idx; } }
+  if(ST.mode!=="q") for(var i=0;i<ST.retry.length;i++){ if(ST.retry[i].due<=ST.qCount){ var idx=ST.retry[i].i; ST.retry.splice(i,1); return idx; } }
   var pool=[], k;
   for(k=0;k<QB.length;k++){ if(ST.secs[QB[k][0]] && !ST.used[k]) pool.push(k); }
   if(pool.length===0){ ST.used={}; for(k=0;k<QB.length;k++){ if(ST.secs[QB[k][0]]) pool.push(k); } }
@@ -476,10 +667,14 @@ function pickQ(){
 }
 var STORM='<table class="dt"><tr><th>Day</th><th>Sea Surface Temp (F)</th><th>Air Pressure (hPa)</th><th>Wind (km/h)</th><th>Humidity (%)</th></tr><tr><td>1</td><td>80.6</td><td>1008</td><td>40</td><td>68</td></tr><tr><td>2</td><td>81.5</td><td>1005</td><td>60</td><td>72</td></tr><tr><td>3</td><td>82.4</td><td>1002</td><td>80</td><td>77</td></tr><tr><td>4</td><td>82.8</td><td>998</td><td>100</td><td>82</td></tr><tr><td>5</td><td>83.3</td><td>990</td><td>120</td><td>87</td></tr></table>';
 function showQuestion(){
+  var qi=pickQ(); if(ST.mode==="q") ST.asked++;
+  renderQ(qi);
+}
+function renderQ(qi){
   show("scrQuiz"); updTop();
-  var qi=pickQ(); var q=QB[qi];
+  var q=QB[qi];
   ST.cur={i:qi}; ST.answered=false;
-  var dots=""; for(var d=0;d<4;d++){ var c="dot"; if(d<ST.inRound) c+=(ST.roundRes[d]?" r":" w"); else if(d===ST.inRound) c+=" c"; dots+='<div class="'+c+'"></div>'; }
+  var dots="", rs=ST.reviewing?0:roundSize(); for(var d=0;d<rs;d++){ var c="dot"; if(d<ST.inRound) c+=(ST.roundRes[d]?" r":" w"); else if(d===ST.inRound) c+=" c"; dots+='<div class="'+c+'"></div>'; }
   $("qDots").innerHTML=dots;
   $("qChips").innerHTML='<span class="chip c1">'+q[0]+' '+esc(secName(q[0]))+'</span><span class="chip c2">'+q[1]+'</span><span class="chip c3">Packet '+esc(q[2])+'</span>';
   $("qText").textContent=q[3];
@@ -490,19 +685,35 @@ function showQuestion(){
   var L=["A","B","C","D"];
   for(var i=0;i<4;i++){ (function(i){ var b=document.createElement("div"); b.className="opt"; b.id="opt"+i; b.innerHTML="<b>"+L[i]+"</b>"+esc(opts[i].t); tap(b,function(){ answer(i); }); box.appendChild(b); })(i); }
   $("fb").style.display="none"; $("btnNext").style.display="none";
+  $("hintBox").style.display="none"; $("btnHint").style.display=ST.reviewing?"block":"none";
+}
+function showHint(){
+  var q=QB[ST.cur.i], hb=$("hintBox"); SFX.click();
+  hb.innerHTML='<div class="h">Topic review: '+esc(q[0]+' '+secName(q[0]))+'</div>'+esc(TOPIC[q[0]]||"")+'<div class="h" style="margin-top:8px">Hint for this question</div>'+esc(QHINT[ST.cur.i]||"Read each choice carefully and rule out the ones that don't fit.");
+  hb.style.display="block"; $("btnHint").style.display="none";
 }
 function answer(i){
   if(ST.answered) return; ST.answered=true;
   var q=QB[ST.cur.i], opts=ST.cur.opts, ok=opts[i].ok, ci=0;
   for(var k=0;k<4;k++){ if(opts[k].ok) ci=k; }
   for(k=0;k<4;k++){ var el=$("opt"+k); if(k===ci) el.className="opt right"; else if(k===i) el.className="opt wrong"; else el.className="opt dim"; }
+  $("btnHint").style.display="none";
+  if(ST.reviewing){
+    var rf=$("fb");
+    if(ok){ ST.score+=50; ST.quizPts+=50; ST.fixed.push(ST.cur.i); SFX.right(); rf.className="good"; rf.innerHTML='<div class="h">FIXED IT! +50</div>'+esc(q[8]); }
+    else { SFX.wrong(); rf.className="bad"; rf.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8]); }
+    rf.style.display="block"; ST.revPos++;
+    $("btnNext").textContent=ST.revPos>=ST.revList.length?"SEE REPORT":"NEXT REVIEW QUESTION"; $("btnNext").style.display="block";
+    updTop(); setTimeout(function(){ var s=$("scrQuiz"); s.scrollTop=s.scrollHeight; },60);
+    return;
+  }
   var ss=ST.secStats[q[0]]||{r:0,w:0};
   var fb=$("fb");
   if(ok){ ss.r++; ST.right++; ST.roundRight++; ST.score+=100; ST.quizPts+=100; SFX.right(); if(!ST.td) ST.td={wave:1,towers:{},walls:0,gold:100}; ST.td.gold+=30;
     fb.className="good"; fb.innerHTML='<div class="h">CORRECT! +100 <span style="color:#ffd84d;font-size:14px">(+30 castle gold)</span></div>'+esc(q[8]);
   } else { ss.w++; ST.wrong++; SFX.wrong();
     ST.missed.push(q[2]+" ("+q[0]+")");
-    ST.retry.push({i:ST.cur.i, due:ST.qCount+6});
+    if(ST.mode==="q") ST.missIdx.push(ST.cur.i); else ST.retry.push({i:ST.cur.i, due:ST.qCount+6});
     fb.className="bad"; fb.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8]);
   }
   ST.secStats[q[0]]=ss;
@@ -510,15 +721,16 @@ function answer(i){
   ST.roundRes[ST.inRound]=ok;
   ST.inRound++;
   fb.style.display="block";
-  $("btnNext").textContent = ST.timeUp ? "SEE REPORT" : (ST.inRound>=4 ? "BONUS GAME!" : "NEXT QUESTION");
+  $("btnNext").textContent = ST.timeUp ? "SEE REPORT" : ((ST.inRound>=roundSize() || (ST.mode==="q" && ST.asked>=ST.qTotal)) ? "BONUS GAME!" : "NEXT QUESTION");
   $("btnNext").style.display="block";
   updTop();
   setTimeout(function(){ var s=$("scrQuiz"); s.scrollTop=s.scrollHeight; },60);
 }
 function nextStep(){
   if(!ST.answered) return;
+  if(ST.reviewing){ if(ST.revPos>=ST.revList.length){ finishSession(); return; } renderQ(ST.revList[ST.revPos]); return; }
   if(ST.timeUp){ finishSession(); return; }
-  if(ST.inRound>=4){ showPick(); return; }
+  if(ST.inRound>=roundSize() || (ST.mode==="q" && ST.asked>=ST.qTotal)){ showPick(); return; }
   showQuestion();
 }
 function quitTap(){
@@ -540,7 +752,7 @@ var GAMES=[
 function bonusSecs(){ return 20+ST.roundRight*5; }
 function showPick(){
   show("scrPick"); updTop();
-  $("pInfo").textContent=ST.roundRight+" of 4 right: "+bonusSecs()+" seconds";
+  $("pInfo").textContent=ST.roundRight+" of "+ST.inRound+" right: "+bonusSecs()+" seconds";
   var best=lsGet("essrev_best",{});
   var box=$("gList"); box.innerHTML="";
   for(var i=0;i<GAMES.length;i++){ (function(g){
@@ -640,7 +852,7 @@ function musicStop(){ if(MUS.timer){ clearInterval(MUS.timer); MUS.timer=null; }
 
 /* settings panel (cog) + teacher test mode */
 var TEACHER_CODE="yourdadacademy";
-function curScr(){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport"]; for(var i=0;i<a.length;i++){ if($(a[i]).style.display!=="none") return a[i]; } return "scrTitle"; }
+function curScr(){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport","scrDone"]; for(var i=0;i<a.length;i++){ if($(a[i]).style.display!=="none") return a[i]; } return "scrTitle"; }
 function openSettings(){
   au(); buses(); if(GM.run) GM.pause=true;
   var h='<h1 style="font-size:26px">SETTINGS</h1><div class="sub">SOUND + TEACHER TOOLS</div>';
@@ -705,6 +917,15 @@ function gLoop(ts){
   if(GM.t>=GM.dur){ gEnd(); return; }
   requestAnimationFrame(gLoop);
 }
+function qDone(){ return ST.mode==="q" && ST.asked>=ST.qTotal; }
+function showDone(){
+  show("scrDone"); var m=ST.missIdx.length, h='<div style="height:30px"></div><h1>ALL '+ST.qTotal+' DONE!</h1><div class="sub">PRACTICE SET COMPLETE</div><div class="panel" style="text-align:center"><div style="font-size:18px">You got <b style="color:#39ff88">'+ST.right+'</b> of <b>'+ST.qTotal+'</b> right.</div><div style="font-size:15px;color:#9fb4e6;margin-top:6px">Score so far: '+ST.score+'</div></div>';
+  if(m){ h+='<div class="panel"><div style="font-size:16px;line-height:1.4">You missed <b style="color:#ff5ce1">'+m+'</b> question'+(m>1?'s':'')+'. Try '+(m>1?'them':'it')+' again with a <b>hint</b> button that reviews the topic. Every one you fix earns <b style="color:#ffd84d">+50</b>.</div></div><div class="btn alt" id="btnRev">REVIEW MISSED QUESTIONS ('+m+')</div><div class="btn dark" id="btnSkipRev">Skip to report</div>'; }
+  else h+='<div class="panel" style="text-align:center;font-size:17px;color:#39ff88">Perfect! You didn\'t miss any.</div><div class="btn" id="btnSkipRev">SEE REPORT</div>';
+  $("doneBody").innerHTML=h; SFX.end();
+  if(m) tap($("btnRev"),function(){ ST.reviewing=true; ST.reviewed=true; ST.revList=shuffle(ST.missIdx.slice()); ST.revPos=0; renderQ(ST.revList[0]); });
+  tap($("btnSkipRev"),function(){ finishSession(); });
+}
 function gStats(){
   if(GM.kind==="td"){ var st=tdState(); return 'Monsters defeated: '+GM.hits+'  |  Castle: '+GM.tdHP+'/'+tdMaxHP()+(GM.tdWon?'<br><b style="color:#ffd84d">Wave bonus +'+GM.tdWon+'</b>. Your towers will be ready for wave '+st.wave+'.':'<br>Your towers are safe. Try wave '+st.wave+' again next time!'); }
   if(GM.kind==="sushi") return 'Customers served: '+GM.served+'  |  Mistakes: '+GM.foils;
@@ -723,8 +944,8 @@ function gEnd(title){
   var best=lsGet("essrev_best",{}), nb=false;
   if(!best[GM.kind] || pts>best[GM.kind].s){ best[GM.kind]={s:pts,n:ST.name}; lsSet("essrev_best",best); nb=true; }
   var o=$("gOver"); o.style.display="block";
-  o.innerHTML='<div style="height:50px"></div><h1>'+(title||"TIME!")+'</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">'+gStats()+'<br>Total score: '+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":"NEXT QUESTIONS")+'</div>';
-  tap($("contBtn"),function(){ if(ST.timeUp){ finishSession(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); });
+  o.innerHTML='<div style="height:50px"></div><h1>'+(title||"TIME!")+'</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">'+gStats()+'<br>Total score: '+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":(qDone()?"CONTINUE":"NEXT QUESTIONS"))+'</div>';
+  tap($("contBtn"),function(){ if(ST.timeUp){ finishSession(); return; } if(qDone()){ showDone(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); });
 }
 function addScore(n,x,y,txt,col){ GM.score+=n; GM.texts.push({x:x,y:y,s:txt||((n>0?"+":"")+n),c:col||(n>0?"#39ff88":"#ff3b5c"),life:1}); if(n<0){ GM.flash=0.35; GM.foils++; } else GM.hits++; }
 function burst(x,y,c,n,sp){ for(var i=0;i<n;i++){ var a=Math.random()*6.283, v=rnd(60,sp||260); GM.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:rnd(0.4,0.9),c:c,r:rnd(2,5)}); } }
@@ -1666,7 +1887,8 @@ function finishSession(){
    '<div class="row"><span>Name</span><b>'+esc(ST.name)+'</b></div>'+
    '<div class="row"><span>Period</span><b>'+ST.per+'</b></div>'+
    '<div class="row"><span>Date</span><b>'+ds+' '+hr+':'+(mn<10?"0":"")+mn+' '+ap+'</b></div>'+
-   '<div class="row"><span>Time played</span><b>'+used+' of '+ST.mins+' min</b></div>'+
+   (ST.mode==="q"?'<div class="row"><span>Practice set</span><b>'+ST.asked+' of '+ST.qTotal+' questions</b></div>':'<div class="row"><span>Question time used</span><b>'+used+' of '+ST.mins+' min</b></div>')+
+   (ST.reviewed?'<div class="row"><span>Fixed on review</span><b class="ok">'+ST.fixed.length+' of '+ST.missIdx.length+'</b></div>':'')+
    '<div class="row"><span>Questions right</span><b class="ok">'+ST.right+'</b></div>'+
    '<div class="row"><span>Questions wrong</span><b class="rv">'+ST.wrong+'</b></div>'+
    '<div class="row"><span>Accuracy</span><b>'+pct+'%</b></div>'+
@@ -1676,6 +1898,7 @@ function finishSession(){
    (rows?'<table><tr><th>Section</th><th>Right</th><th>%</th><th>Status</th></tr>'+rows+'</table>':'<div style="margin-top:8px">No questions answered.</div>')+
    (review.length?'<div style="margin-top:10px;font-size:13px"><b class="rv">Sections to review:</b> '+esc(review.join("; "))+'</div>':(tot?'<div style="margin-top:10px;font-size:13px" class="ok">No sections below 70%. Nice work!</div>':''))+
    (ml.length?'<div style="margin-top:6px;font-size:13px"><b>Packet questions to re-study:</b> '+esc(ml.join(", "))+'</div>':'')+
+   (ST.fixed.length?'<div style="margin-top:6px;font-size:13px"><b class="ok">Fixed on review:</b> '+esc(ST.fixed.map(function(x){ return QB[x][2]+" ("+QB[x][0]+")"; }).join(", "))+'</div>':'')+
    '</div>';
   $("repBody").innerHTML=html;
   show("scrReport");
