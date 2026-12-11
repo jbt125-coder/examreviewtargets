@@ -107,6 +107,10 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
   <h1>EARTH SPACE<br>REVIEW ARCADE</h1>
   <div class="sub">SEMESTER 1 EXAM PREP</div>
   <div class="panel">
+    <div class="lbl nt">Language / Idioma</div>
+    <div id="langTitle"></div>
+  </div>
+  <div class="panel">
     <div class="lbl">Your name</div>
     <input type="text" id="inName" maxlength="28" placeholder="First and last name" autocomplete="off">
   </div>
@@ -145,11 +149,11 @@ input[type=range]{width:100%;height:34px;accent-color:#00e5ff;margin:0}
   <div class="dots" id="qDots"></div>
   <div class="panel">
     <div id="qChips"></div>
-    <div id="qText"></div>
+    <div id="qText" class="nt"></div>
     <div id="qTable"></div>
     <div class="btn dark" id="btnHint" style="display:none;padding:10px;font-size:16px;margin:4px 0 6px 0">&#128161; HINT</div>
     <div id="hintBox" style="display:none"></div>
-    <div id="qOpts"></div>
+    <div id="qOpts" class="nt"></div>
     <div id="fb"></div>
   </div>
   <div class="btn" id="btnNext" style="display:none">NEXT</div>
@@ -532,6 +536,366 @@ var TOPIC={
 "2.4":"Proxy evidence for past climate: tree rings (wide = warm and wet; only a few thousand years), sediment layers (pollen, tiny fossils, chemistry) and ice cores (air bubbles hold ancient CO2; cold glacial periods had about 180 to 200 ppm). Records from many places show whether a change was global. Milankovitch cycles change how sunlight reaches Earth: tilt about every 41,000 years, orbit shape (eccentricity) about every 100,000 years. Volcanic particles cool Earth only for a year or two. CO2 and temperature rise and fall together, but correlation alone doesn't prove cause."
 };
 
+/* ===== SPANISH QUESTION BANK (same order as QB) ===== */
+var QES=[
+["En el ciclo del agua, ¿qué procesos mueven el agua desde la superficie del suelo hacia abajo, hasta el acuífero?","Infiltración y recarga de agua subterránea","Condensación y precipitación","Transpiración y evaporación","Escorrentía y condensación","La lluvia penetra en el suelo (infiltración) y baja para rellenar el acuífero (recarga de agua subterránea).","Piensa en el agua que se mueve HACIA ABAJO en el suelo. ¿Qué palabras significan 'empaparse' y 'rellenar' el agua subterránea?"],
+["El vapor de agua que sale de las hojas de las plantas se llama:","Transpiración","Precipitación","Infiltración","Escorrentía","Las plantas suben agua desde sus raíces y la liberan como vapor por sus hojas. Eso es la transpiración.","Las plantas 'exhalan' agua. La palabra se parece a 'transpirar' (sudar), pero en las plantas."],
+["¿Cuál es la principal fuente de energía que impulsa la evaporación en el ciclo del agua?","El Sol (energía solar)","El calor del núcleo de la Tierra","La gravedad de la Luna","Los rayos de las tormentas","La luz del sol calienta el agua y las moléculas ganan suficiente energía para escapar al aire como vapor.","¿Qué calienta el océano y el suelo todos los días? No está dentro de la Tierra."],
+["¿Cómo se forman las nubes?","El vapor de agua sube, se enfría y se condensa sobre partículas diminutas como el polvo","El vapor de agua se calienta y se expande en gotas","El viento levanta el agua del océano directamente al cielo","El aire frío baja y se congela en nubes","Al subir, el vapor se enfría. El vapor más frío se condensa sobre partículas de polvo o sal y forma las gotitas que componen las nubes.","El aire cálido con vapor sube. ¿Qué le pasa al aire cuando sube más alto, y a qué necesita pegarse el vapor?"],
+["¿Por qué Florida tiene tantas tormentas eléctricas por la tarde en verano?","El sol fuerte evapora agua y calienta la tierra; las brisas marinas chocan y elevan el aire húmedo","Llega un frente frío todas las tardes","Una alta presión se queda sobre el estado todo el día","El océano se enfría más rápido que la tierra cada tarde","Calentamiento solar más humedad de ambas costas. Las brisas marinas de la costa este y oeste se encuentran tierra adentro y obligan al aire cálido y húmedo a subir.","Florida tiene dos costas. Imagina un sol fuerte y una brisa que entra por cada lado y se encuentra en el medio."],
+["Cuando el vapor de agua se condensa en una nube de tormenta:","Libera calor latente que le da energía a la tormenta","Absorbe calor y enfría la tormenta","Quita toda la humedad del aire","Hace que el aire baje hacia el suelo","La condensación libera la energía calorífica que se guardó durante la evaporación. Ese calor latente alimenta el aire que sube en la tormenta.","La evaporación guarda energía en el vapor de agua. Cuando el vapor vuelve a ser líquido, esa energía sale. ¿Eso ayuda o perjudica a la tormenta?"],
+["Comparado con la tierra natural, un estacionamiento grande pavimentado causa:","Más escorrentía y menos infiltración","Menos escorrentía y más infiltración","Más recarga del acuífero","Menor riesgo de inundación","El pavimento es impermeable. El agua no puede penetrar, así que corre por la superficie, aumenta el riesgo de inundación y reduce la recarga del acuífero.","¿Puede el agua atravesar el pavimento? Si no puede penetrar, ¿a dónde va?"],
+["Proteger los humedales y bosques naturales ayuda a una comunidad porque:","Dejan que el agua penetre, recargando el acuífero y reduciendo el riesgo de inundación","Aumentan la escorrentía hacia las calles","Impiden que la lluvia llegue al suelo","Aceleran la evaporación del agua subterránea","La tierra natural permite la infiltración, que recarga el agua subterránea y frena las inundaciones.","Los humedales y bosques actúan como una esponja. ¿Qué hace una esponja con el agua y qué significa eso para las inundaciones?"],
+["Bombear demasiada agua subterránea cerca de la costa de Florida puede causar:","Intrusión de agua salada en los pozos","Niveles freáticos más altos","Más manantiales de agua dulce","Menos sumideros","Cuando se saca el agua dulce, el agua de mar salada puede entrar al acuífero y arruinar los pozos. El bombeo excesivo también baja el nivel freático y puede provocar sumideros.","La costa de Florida está rodeada de agua de mar salada. Si sacas demasiada agua dulce subterránea, ¿qué podría entrar a reemplazarla?"],
+["Las restricciones para regar el césped sirven principalmente para:","Reducir el uso de agua subterránea para que el nivel freático no baje demasiado","Aumentar la escorrentía hacia los lagos","Crear más sumideros","Subir el nivel del mar","La mayor parte del agua potable de Florida viene del acuífero. Limitar el riego protege ese suministro.","¿De dónde viene la mayor parte del agua potable de Florida? Regar el césped usa ese mismo suministro."],
+["¿Qué frente suele traer lluvias fuertes y tormentas eléctricas, seguidas de aire más fresco?","Frente frío","Frente cálido","Frente estacionario","Cresta de alta presión","En un frente frío, el aire frío y denso se mete debajo del aire cálido y lo obliga a subir rápido, causando tormentas. Después llega aire más fresco.","El aire frío y pesado empuja el aire cálido hacia arriba rápidamente. El aire que sube rápido forma tormentas fuertes. ¿Cómo se llama ese frente?"],
+["Un frente cálido suele traer:","Lluvia constante y más ligera con nubes, y luego aire más cálido","Tormentas cortas y violentas, y luego aire más fresco","Cielos despejados y aire seco","Nieve siempre","El aire cálido sube suavemente sobre el aire fresco, formando grandes áreas de nubes y lluvia constante.","El aire cálido sube suavemente sobre el aire fresco. Una subida suave da un tiempo suave. ¿Qué llega después de que pasa?"],
+["En un mapa del tiempo, un frente con triángulos de un lado y semicírculos del otro, que no se mueve, es un:","Frente estacionario","Frente ocluido","Frente frío","Frente cálido","Los frentes estacionarios alternan triángulos y semicírculos en lados opuestos. Ninguna masa de aire empuja a la otra, así que el tiempo puede seguir nublado y lluvioso por días.","Las palabras clave son 'no se mueve'. ¿Qué nombre de frente significa quedarse en su lugar?"],
+["Un frente ocluido se forma cuando:","Un frente frío más rápido alcanza a un frente cálido y levanta el aire cálido del suelo","Se encuentran dos masas de aire cálido","Un frente deja de moverse","El aire cálido se mete debajo del aire frío","El frente frío alcanza al frente cálido y levanta el aire cálido. Espera lluvia mezclada y vientos que cambian.","'Ocluido' significa 'cerrado'. Un frente alcanza a otro y levanta el aire cálido del suelo. ¿Qué frente es más rápido?"],
+["Los sistemas de alta presión suelen traer:","Aire que baja, cielos despejados y vientos ligeros","Aire que sube, nubes y lluvia","Huracanes","Tormentas eléctricas todos los días","El aire que baja se calienta y se seca, así que las nubes no se forman fácilmente.","En una alta, el aire baja. El aire que baja se calienta y se seca. ¿Se pueden formar nubes fácilmente en aire seco que baja?"],
+["¿Por qué los sistemas de baja presión suelen traer nubes y lluvia?","El aire sube, se enfría y se condensa en nubes","El aire baja y se calienta","La baja presión saca agua fría del océano","El viento se detiene por completo","En una baja, el aire sube. El aire que sube se enfría, el vapor se condensa y se forman nubes y precipitación.","En una baja, el aire sube. ¿Qué le pasa a la temperatura del aire que sube, y qué le hace el enfriamiento al vapor de agua?"],
+["Un frente frío se acerca al centro de Florida. ANTES de que llegue, lo más probable es que observes:","Presión que baja, aire cálido y húmedo, vientos del sur o suroeste, y una línea de tormentas en el radar","Presión que sube, aire fresco y seco, y vientos del noroeste","Cielos despejados y ningún cambio","Nieve y lluvia helada","CORRECCIÓN CLAVE: Antes de un frente frío, los vientos en Florida suelen soplar del sur o suroeste (no del este), la presión baja y aparecen tormentas en el radar.","Antes de que llegue el frente, todavía estás en la masa de aire cálido. ¿La presión sube o baja cuando se acerca una baja? ¿De qué dirección vienen los vientos en Florida antes de un frente?"],
+["DESPUÉS de que el frente frío pasa por el centro de Florida, lo más probable es que el día siguiente sea:","Más fresco y seco, con presión que sube y vientos del noroeste","Más caluroso y húmedo","Más tormentoso, con presión que baja","Con niebla y vientos del este toda la semana","Detrás de un frente frío, el viento cambia al noroeste, la presión sube y entra aire más fresco y seco.","Detrás de un frente frío, ya llegó la masa de aire frío. ¿El aire frío es húmedo o seco? ¿De qué dirección viene?"],
+["¿Qué muestra principalmente el RADAR meteorológico?","Dónde está cayendo precipitación y qué tan fuerte es","La nubosidad de todo el planeta","La temperatura del océano","La presión del aire","El radar rebota señales en las gotas de lluvia para mostrar la ubicación, la intensidad y el movimiento de la precipitación.","El radar rebota señales en cosas que están en el aire. ¿Qué cae de las nubes que el radar puede 'ver'?"],
+["¿Qué muestra principalmente una imagen de SATÉLITE meteorológico?","Nubes y humedad sobre un área grande, vistas desde el espacio","La lluvia exacta en el pluviómetro de un pueblo","Los niveles de agua subterránea","La velocidad del viento solo al nivel del suelo","Los satélites muestran el panorama general: nubosidad, temperatura de la parte alta de las nubes y humedad sobre regiones enormes.","Los satélites miran hacia abajo desde el espacio. ¿Qué pueden ver que cubre áreas enormes desde arriba?"],
+["Usa la tabla. Del Día 1 al Día 5, ¿cómo cambian la temperatura de la superficie del mar, la humedad y la velocidad del viento?","Las tres aumentan","Las tres disminuyen","Se quedan más o menos igual","La temperatura sube pero la humedad baja","Temperatura del mar de 80.6 a 83.3 F, humedad de 68 a 87 por ciento, viento de 40 a 120 km/h. Todas aumentan.","Mira la primera y la última fila de temperatura del mar, humedad y viento. ¿Cada número es mayor o menor en el Día 5?"],
+["Usa la tabla. Durante los 5 días, la presión del aire:","Baja de 1008 a 990 hPa","Sube de 990 a 1008 hPa","Se queda cerca de 1000 hPa","Sube y luego baja","La presión baja cada día, señal de una tormenta de baja presión que se fortalece.","Busca la columna de presión. Compara el número del Día 1 con el del Día 5."],
+["Usa la tabla. ¿Qué sugiere la presión del aire que baja sobre la tormenta?","Se está fortaleciendo","Se está debilitando","Se está formando un sistema de alta presión","Se está alejando","Una presión central más baja significa una tormenta más fuerte. Cuando la presión bajó a 990 hPa, el viento subió a 120 km/h.","Una presión más baja en el centro de una tormenta suele ir con vientos más fuertes. Revisa qué pasó con el viento cuando bajó la presión."],
+["El Día 5 muestra un viento de 120 km/h. ¿Aproximadamente cuánto es eso en mph?","Unas 75 mph","120 mph","Unas 190 mph","Unas 45 mph","CORRECCIÓN CLAVE: La tabla está en km/h, no en mph. 1 km/h es unas 0.62 mph, así que 120 km/h son unas 75 mph.","La tabla está en km/h, no en mph. 1 km/h es unas 0.62 mph. Multiplica 120 por 0.62."],
+["Usa la tabla. Cuando la presión del aire BAJA, la velocidad del viento:","Sube","Baja","Se queda igual","Llega a cero","Tienen una relación inversa: menos presión, más viento.","Mira las columnas de presión y viento juntas. Cuando una baja, ¿qué hace la otra?"],
+["¿Qué patrón muestra la tabla?","Menor presión con agua más cálida, más humedad y vientos más fuertes","Menor presión con agua más fría","Mayor presión con vientos más fuertes","No hay relación entre las variables","La presión que baja va con temperatura del mar, humedad y viento que suben.","Revisa cada columna: mientras la presión baja, ¿qué hacen al mismo tiempo la temperatura del mar, la humedad y el viento?"],
+["Si las tendencias siguen hasta el Día 6, la mejor predicción es:","Presión por debajo de 990 hPa, viento por encima de 120 km/h, humedad cerca del 90 por ciento","Presión de 1010 hPa, viento de 40 km/h","Presión de 990 hPa, viento de 0 km/h","La humedad baja al 50 por ciento","Si las tendencias siguen, habrá menos presión, más viento y más humedad, así que la tormenta sigue intensificándose.","Si las tendencias siguen en la misma dirección un día más, la presión sigue ___ y el viento sigue ___."],
+["¿Qué haría más probablemente que esta tormenta DEJE de fortalecerse?","Moverse sobre tierra o sobre agua más fría","Moverse sobre agua más cálida","Más humedad","Menor presión del aire","La tierra y el agua fría cortan el aire cálido y húmedo que le da energía a la tormenta.","Una tormenta se alimenta del aire cálido y húmedo del océano. ¿Qué cortaría ese suministro?"],
+["¿Qué dos mediciones dan la evidencia más fuerte de que la tormenta se está intensificando?","La presión del aire que baja y la velocidad del viento que sube","El número del día y la humedad","La temperatura del mar y el número del día","La humedad y el número del día","La presión y la velocidad del viento miden directamente la fuerza de la tormenta.","¿Qué dos mediciones describen directamente qué tan fuerte es una tormenta? Una trata del aire que empuja hacia abajo y la otra del aire que se mueve."],
+["Los científicos clasifican la fuerza de un huracán en la escala Saffir-Simpson usando:","La velocidad sostenida del viento","La lluvia total","El tamaño del ojo","La profundidad del océano","Categoría 1 es de 74 a 95 mph, Cat 2 de 96 a 110, Cat 3 de 111 a 129, Cat 4 de 130 a 156 y Cat 5 de 157 mph o más.","Las categorías están en mph. ¿Qué se mide en mph?"],
+["Los vientos del Día 5 son de 120 km/h (unas 75 mph). ¿De qué categoría es esta tormenta?","Huracán de categoría 1","Huracán de categoría 3","Huracán de categoría 5","Depresión tropical","CORRECCIÓN CLAVE: Unas 75 mph está justo por encima de la línea de huracán de 74 mph, así que es un huracán de categoría 1, no de categoría 3.","La línea de huracán empieza en 74 mph. La categoría 2 empieza en 96 mph. ¿Dónde cae unas 75 mph?"],
+["¿Cuál es un ejemplo de un modelo meteorológico FÍSICO?","Un tanque de olas o un túnel de viento que muestra cómo se mueve el agua o el aire","Un programa de computadora que resuelve ecuaciones","Una ecuación para la presión del aire","Una foto de satélite de las nubes","CORRECCIÓN CLAVE: Un modelo físico es un modelo a escala que puedes tocar. Una foto de satélite es una observación, no un modelo.","Un modelo FÍSICO es algo que puedes construir y tocar, como una versión pequeña de la cosa real. Una foto no es un modelo."],
+["¿Cómo se relacionan los modelos meteorológicos matemáticos y los de computadora?","Las computadoras resuelven enormes cantidades de ecuaciones matemáticas con datos actuales para predecir el tiempo","Los modelos de computadora no usan matemáticas","Los modelos matemáticos solo usan fotos","Son lo mismo que los modelos físicos","Los modelos matemáticos son ecuaciones de cómo se comporta la atmósfera. Las computadoras resuelven esas ecuaciones con millones de datos.","Los modelos matemáticos son ecuaciones. ¿Por qué necesitarías una computadora para resolver millones de ecuaciones rápidamente?"],
+["¿Qué modelo da más detalle sobre el tiempo local de Florida?","Un modelo regional con puntos de datos muy cercanos entre sí","Un modelo global con puntos de datos muy separados","Ningún modelo","Un modelo físico","Los puntos de datos muy cercanos captan rasgos pequeños y locales como las brisas marinas.","'Local' significa un área pequeña. ¿Qué modelo tiene sus puntos de datos más juntos?"],
+["¿Cuál es una LIMITACIÓN de un modelo regional?","Cubre un área pequeña, así que puede no ver sistemas que vienen de lejos","Tiene muy poco detalle local","Cubre todo el planeta","No puede usar ningún dato","Los modelos regionales son detallados pero estrechos. Los modelos globales ven el panorama general pero pierden detalle local.","Un modelo regional hace zoom en un área pequeña. ¿Qué podría perderse porque no mira lejos?"],
+["¿Por qué cambian los pronósticos del tiempo de un día para otro?","Las nuevas observaciones y corridas de los modelos dan datos actualizados","Los meteorólogos solo adivinan","El tiempo en realidad nunca cambia","Los datos viejos son más precisos","Más datos y datos más nuevos mejoran las predicciones, así que los pronósticos se actualizan.","Los pronosticadores reciben nuevas mediciones todos los días. ¿Qué le pasa a una predicción cuando tienes datos más nuevos?"],
+["Los pronósticos del tiempo suelen ser MÁS precisos para:","Los próximos 1 a 3 días","Dentro de un mes","El próximo año","Cualquier momento; la precisión nunca cambia","Los errores pequeños crecen con el tiempo, así que los pronósticos a corto plazo son los más confiables.","Los errores pequeños en un pronóstico crecen con el tiempo. ¿Es más confiable un pronóstico corto o uno largo?"],
+["Durante la formación de un huracán, el agua cálida del océano (unos 80 F o más) aporta:","Calor y humedad por medio de la evaporación","Aire frío y seco","Alta presión","Sal para las nubes","El agua cálida se evapora y añade humedad y energía al aire que tiene encima.","¿Qué le pasa al agua cálida de la superficie y qué le añade eso al aire de arriba?"],
+["¿Qué secuencia describe mejor cómo se forma un huracán?","El agua cálida se evapora, el aire húmedo sube por convección, el vapor se condensa y libera calor, la presión baja","El aire frío baja, la presión sube, las nubes se despejan","La nieve se derrite, los ríos fluyen, se forman tormentas","El viento se detiene, el aire baja, la lluvia para","La hidrosfera aporta calor y humedad; la atmósfera los eleva. El calor latente liberado baja la presión y fortalece la tormenta.","Empieza con el océano: primero el agua debe evaporarse. Luego el aire sube, luego el vapor se condensa y libera calor. Busca la opción en ese orden."],
+["¿Por qué se debilita un huracán cuando se mueve sobre tierra?","Pierde su suministro de aire cálido y húmedo","La tierra es más cálida que el agua","Las montañas añaden más humedad","La presión del aire baja sobre la tierra","Sin océano cálido no hay combustible. La fricción con la tierra también frena los vientos.","El combustible de un huracán viene del océano. ¿Qué pierde cuando se mueve sobre tierra?"],
+["Los huracanes se fortalecen sobre agua cálida porque:","Más evaporación añade humedad y energía de calor latente","El agua cálida sube la presión del aire","El agua cálida detiene el viento","El agua cálida tiene menos sal","Agua más fría significa menos evaporación y menos energía.","El agua más cálida se evapora más. Más vapor significa más de qué energía cuando se condensa?"],
+["Cuando baja la presión central de un huracán, la velocidad del viento aumenta porque:","Una mayor diferencia de presión hace que el aire corra más rápido de alta a baja presión","La baja presión hace el aire más pesado","El aire frío deja de moverse","El ojo se hace más grande","El viento es aire que se mueve de alta a baja presión. Una diferencia mayor significa viento más rápido.","El viento es aire que se mueve de alta presión a baja presión. ¿Qué pasa cuando la diferencia se hace más grande?"],
+["El viento siempre sopla de:","Alta presión hacia baja presión","Baja presión hacia alta presión","Solo de este a oeste","Solo de la tierra al agua","El aire se mueve de áreas de alta presión a áreas de baja presión.","Piensa en soltar el aire de un globo: el aire sale de donde la presión es más alta hacia donde es más baja."],
+["Los huracanes del Atlántico suelen formarse:","Sobre océano tropical cálido, a unos 5 a 20 grados del ecuador","Exactamente en el ecuador","Sobre agua polar fría","Sobre tierra desértica","NOTA CLAVE: Los huracanes necesitan el efecto Coriolis para girar, y en el ecuador es cero, así que se forman un poco al norte o al sur de él.","Los huracanes necesitan agua cálida Y el efecto Coriolis para girar. El efecto Coriolis es cero justo en el ecuador."],
+["En el hemisferio norte, los vientos alrededor de un sistema de BAJA presión giran:","En sentido contrario a las agujas del reloj","En el sentido de las agujas del reloj","No giran","Solo hacia arriba","Las bajas giran en sentido contrario a las agujas del reloj y las altas en el sentido de las agujas. Los huracanes son guiados por los bordes de los sistemas de alta presión.","Hemisferio norte: las bajas y las altas giran en sentidos opuestos. Las bajas giran igual que un huracán visto en una imagen de satélite."],
+["¿Qué información adicional mejoraría MÁS la predicción de la trayectoria de un huracán?","Datos de los vientos en altura (corriente guía)","La fase de la Luna","La población de las ciudades cercanas","El número de playas","Los vientos guía y la posición de las altas y bajas empujan al huracán por su trayectoria.","Los huracanes no se guían solos. Los vientos altos de la atmósfera los empujan como una hoja en un arroyo."],
+["Cuando el Sol, la Tierra y la Luna están alineados (luna nueva o llena), tenemos:","Mareas vivas: las mareas altas más altas y las bajas más bajas","Mareas muertas: la menor diferencia de marea","Ninguna marea","Solo mareas bajas","La gravedad del Sol y de la Luna se suman y producen la mayor diferencia de marea.","Cuando el Sol y la Luna se alinean, sus atracciones se suman. ¿Eso hace las mareas más grandes o más pequeñas?"],
+["Cuando la Luna está a 90 grados del Sol (cuarto creciente o menguante), tenemos:","Mareas muertas: la menor diferencia entre marea alta y baja","Mareas vivas","La marejada ciclónica más alta","Ninguna marea","Las atracciones del Sol y de la Luna se cancelan en parte, así que la marea alta y la baja son casi iguales.","En ángulo recto, las atracciones del Sol y de la Luna se cancelan en parte. ¿Eso hace grande o pequeña la diferencia entre marea alta y baja?"],
+["¿Por qué la marejada ciclónica es más peligrosa durante una marea viva o una marea alta?","El nivel del mar ya está más alto, así que el agua de la marejada llega más tierra adentro","Las mareas vivas detienen el viento","Las mareas vivas bajan el nivel del mar","La Luna hace más fuerte el huracán","La marejada se suma encima de una marea que ya está alta.","La marejada ciclónica es agua extra que se suma a la marea normal. ¿Y si la marea ya está alta?"],
+["La marejada ciclónica es:","Una subida del agua de mar empujada hacia la costa por los vientos de una tormenta","Lluvia fuerte de una tormenta","Un tornado sobre el agua","Otro nombre de la marea viva","Los vientos fuertes y la baja presión amontonan agua del océano sobre la costa.","'Marejada' significa una subida repentina del mar. ¿Qué podría empujar el agua del océano hacia la tierra durante una tormenta?"],
+["Un huracán de categoría 4 golpea una costa de Florida ya empapada durante una marea viva. El mayor peligro es:","Inundaciones extremas por la marejada ciclónica más lluvia que no puede penetrar el suelo","Sequía","Nieve","Solo sumideros pequeños","El suelo saturado no puede absorber la lluvia, y la marejada en marea viva llega muy tierra adentro.","El suelo ya está empapado y hay marea viva. ¿Qué peligro tiene que ver con agua que no tiene a dónde ir?"],
+["¿Cuál es el mejor conjunto de acciones para los residentes en esta situación?","Evacuar temprano, asegurar la propiedad y preparar provisiones","Esperar a que el agua llegue a la puerta","Ir a la playa a mirar","Abrir todas las ventanas","Sal temprano. La mayoría de las muertes por huracanes vienen del agua, no del viento.","La mayoría de las muertes por huracanes las causa el agua. ¿Cuál es la opción más segura antes de que llegue la tormenta?"],
+["¿Qué evidencia APOYARÍA mejor la afirmación de que mares más cálidos producen huracanes más fuertes?","Registros históricos que muestran que las tormentas se fortalecieron más sobre el agua más cálida","Un informe de daños de un pueblo","Una foto de una playa","El nombre de la tormenta","La buena evidencia compara la temperatura de la superficie del mar con la fuerza de muchas tormentas.","Para apoyar 'mares más cálidos hacen tormentas más fuertes', necesitas datos que comparen la temperatura del agua con la fuerza de las tormentas."],
+["¿Qué evidencia es MENOS útil para comprobar si los mares más cálidos hacen huracanes más intensos?","El costo de los daños a la propiedad","Datos de la temperatura de la superficie del mar","Imágenes de satélite del crecimiento de la tormenta","Registros históricos de velocidad del viento","NOTA CLAVE: El costo de los daños depende de dónde vive y construye la gente, no solo de la fuerza de la tormenta. Los datos de temperatura del mar, viento y presión son mejor evidencia.","¿Qué opción depende de dónde construye casas la gente en lugar de qué tan fuerte fue la tormenta?"],
+["¿Por qué los científicos usan varias fuentes de datos para estudiar los huracanes?","Cada fuente cubre huecos que las otras no ven, dando una imagen más completa y confiable","Una sola fuente siempre es suficiente","Hace los datos más confusos","Porque los satélites no funcionan","Los registros históricos, las estaciones, los satélites y los modelos cubren distintos puntos ciegos.","Los satélites, las estaciones, la historia y los modelos tienen puntos ciegos. ¿Qué pasa cuando los combinas?"],
+["¿Qué fuente de datos es mejor para ver el tamaño y la forma completos de un huracán?","Imágenes de satélite","Un termómetro en un patio","Un pluviómetro","Periódicos viejos","Los satélites ven toda la tormenta desde arriba.","¿Qué herramienta puede ver TODA la tormenta a la vez desde muy alto?"],
+["¿Qué afirmación es una OBSERVACIÓN?","El radar muestra bandas de lluvia fuerte girando alrededor de un ojo","La tormenta golpeará Tampa mañana","La tormenta se hará más fuerte esta noche","Se formó porque el agua estaba cálida","Una observación es algo que se mide o se ve directamente.","Una observación es algo que se ve o se mide directamente ahora mismo. ¿Qué opción solo informa lo que muestra un instrumento?"],
+["¿Qué afirmación es una INFERENCIA?","Como la presión sigue bajando, la tormenta probablemente se hará más fuerte","La lectura de presión es de 990 hPa","Se midió un viento de 120 km/h","Las nubes están girando","Una inferencia es una conclusión o predicción basada en observaciones.","Una inferencia es una conclusión o predicción construida con evidencia. Busca palabras como 'como' o 'probablemente'."],
+["El agua de lluvia se vuelve un poco ácida cuando:","Absorbe dióxido de carbono y forma ácido carbónico débil","Absorbe oxígeno","Se mezcla con sal","Se congela","CO2 + agua forma ácido carbónico, que disuelve lentamente la piedra caliza.","La lluvia recoge del aire un gas que forma un ácido débil. Es el mismo gas que exhalamos."],
+["Con el tiempo, el agua subterránea ácida que disuelve la piedra caliza crea:","Cuevas, que pueden derrumbarse y formar sumideros","Montañas","Volcanes","Dunas de arena","La disolución va vaciando cuevas. Si el techo se vuelve demasiado delgado, se derrumba y forma un sumidero.","El agua ácida disuelve lentamente la piedra caliza y deja espacios vacíos. ¿Qué pasa si el techo sobre un espacio vacío se vuelve demasiado delgado?"],
+["La piedra caliza de Florida se formó principalmente a partir de:","Conchas y esqueletos de organismos marinos en mares poco profundos","Lava enfriada","Depósitos de glaciares","Arena del desierto","Las conchas de carbonato de calcio se acumularon en el fondo del mar y se compactaron en piedra caliza.","La piedra caliza está hecha de carbonato de calcio, el mismo material que las conchas marinas."],
+["¿Por qué hay piedra caliza debajo de casi toda Florida?","Florida estuvo cubierta por mares poco profundos durante millones de años","Florida tuvo muchos volcanes","Los glaciares la trajeron al sur","La gente la trajo","Largos períodos bajo mares cálidos y poco profundos formaron gruesas capas de piedra caliza.","Si la piedra caliza viene de conchas del mar, ¿qué debió cubrir Florida durante mucho tiempo?"],
+["¿Qué camino sigue el agua de lluvia para llegar al acuífero de Florida?","Precipitación, luego infiltración en el suelo, luego baja por la piedra caliza porosa hasta el acuífero","Precipitación, luego evaporación, luego el acuífero","Precipitación, luego escorrentía al océano, luego el acuífero","Condensación, luego transpiración, luego el acuífero","CORRECCIÓN CLAVE: El agua llega al acuífero por infiltración (penetrando el suelo), no por escorrentía. La escorrentía solo ayuda si drena hacia un sumidero.","La lluvia llega al acuífero penetrando el suelo, no corriendo por encima. Sigue el agua desde el cielo hasta el suelo y hacia abajo."],
+["La piedra caliza es un buen acuífero porque:","Tiene muchos poros y grietas que guardan y mueven el agua","Es impermeable","Está muy caliente","Está hecha de arcilla","La piedra caliza porosa y agrietada guarda y mueve enormes cantidades de agua subterránea.","Un buen acuífero debe guardar y mover agua. ¿Qué tiene la piedra caliza en abundancia que puede guardar agua?"],
+["¿Cómo puede el bombeo fuerte de agua subterránea causar sumideros?","Se quita el agua que ayudaba a sostener los techos de las cuevas, así que el suelo puede derrumbarse","Añade peso al suelo","Hace crecer la piedra caliza","Sube el nivel freático","El agua subterránea ayuda a sostener las cavidades subterráneas. Bajarla quita ese soporte.","El agua subterránea ayuda a sostener los techos de las cuevas. ¿Qué le pasa a ese soporte cuando se bombea el agua?"],
+["¿Qué actividad tiene MENOS probabilidad de aumentar el riesgo de sumideros?","Plantar vegetación nativa","Una sequía larga","Bombeo fuerte de agua subterránea","Construcciones pesadas que añaden peso","La sequía, el bombeo y la construcción estresan el suelo. Las plantas nativas no.","¿Qué opción protege el suelo en lugar de estresarlo o quitarle agua?"],
+["Antes de construir casas sobre piedra caliza con sumideros frecuentes, una compañía debe investigar primero:","Las cavidades subterráneas y los cambios en el nivel freático","Los colores de pintura","Los restaurantes cercanos","La fase de la Luna","Los datos científicos sobre cuevas y agua subterránea muestran si el sitio es seguro.","El peligro está bajo tierra. ¿Qué dos cosas ocultas deben revisar antes de construir?"],
+["¿Qué herramientas podrían detectar cuevas ocultas debajo de un sitio de construcción?","Radar de penetración terrestre y perforaciones de prueba","Un termómetro","Un pluviómetro","Un anemómetro","El radar y las muestras de perforación revelan espacios vacíos en la roca.","Necesitas herramientas que puedan 'ver' bajo tierra o sacar muestras de la roca profunda."],
+["¿Qué datos deben usar las autoridades al decidir un permiso de construcción en una región kárstica?","Mapas de sumideros, mapas geológicos de la roca y datos de agua subterránea","Solo mapas de carreteras","El pronóstico del tiempo de la semana","Solo mapas de población","Usa datos geológicos, de sumideros, topográficos y de agua subterránea para juzgar el riesgo.","La decisión trata de lo que hay bajo el suelo. ¿Qué opción enumera mapas y datos sobre la roca, los sumideros y el agua?"],
+["Si los datos científicos muestran muchas cuevas y sumideros debajo de un sitio, la ciudad debe:","Negar el permiso o exigir ingeniería adicional","Aprobarlo rápido","Ignorar los datos","Bombear más agua subterránea","La evidencia debe guiar la decisión para proteger a las personas y la propiedad.","Si la ciencia muestra que el suelo es riesgoso, ¿la ciudad debe ignorarla o usarla para proteger a la gente?"],
+["Los glaciares, el hielo marino y la nieve en las cimas de las montañas son parte de la:","Criosfera","Geosfera","Biosfera","Atmósfera","La criosfera es toda el agua congelada de la Tierra.","'Crio' significa frío o congelado. ¿Qué esfera incluye todo el hielo?"],
+["La atmósfera de la Tierra está formada principalmente por:","Un 78 por ciento de nitrógeno y un 21 por ciento de oxígeno","Un 78 por ciento de oxígeno y un 21 por ciento de nitrógeno","Principalmente dióxido de carbono","Principalmente vapor de agua","NOTA CLAVE: La clave dice 80/20. Los valores más exactos son 78 por ciento de nitrógeno y 21 por ciento de oxígeno, más un 1 por ciento de argón y otros gases.","Los dos gases principales son el nitrógeno y el oxígeno. El nitrógeno es, por mucho, la mayor parte."],
+["Las rocas, el suelo, la arena y el interior de la Tierra pertenecen a la:","Geosfera","Hidrosfera","Biosfera","Criosfera","La geosfera es la Tierra sólida.","'Geo' significa Tierra. ¿Qué esfera es la parte sólida y rocosa?"],
+["¿Cuál es un ejemplo de la geosfera cambiando la atmósfera?","Un volcán que lanza ceniza y gases al aire","Peces nadando en un arrecife","Lluvia que cae sobre el suelo","Plantas que echan raíces","El material volcánico pasa de la geosfera a la atmósfera.","Busca la Tierra sólida poniendo material DENTRO del aire."],
+["Las plantas que toman CO2 del aire para la fotosíntesis son una interacción entre la:","Atmósfera y la biosfera","Geosfera y la criosfera","Hidrosfera y la geosfera","Criosfera y la atmósfera","El carbono pasa del aire (atmósfera) a los seres vivos (biosfera).","El carbono va del aire a las plantas. ¿Qué esfera es el aire y cuál es la de los seres vivos?"],
+["Una tormenta mueve arena de la playa a un banco de arena mar adentro. La arena es parte de la:","Geosfera","Hidrosfera","Atmósfera","Criosfera","La arena es roca desmenuzada, así que pertenece a la geosfera.","La arena son pedacitos de roca rota. ¿Qué esfera es la roca?"],
+["¿Qué esferas CAUSARON que la arena se moviera?","La atmósfera (viento) y la hidrosfera (olas)","La biosfera y la geosfera","Solo la criosfera","Solo la geosfera","Los vientos de la tormenta forman olas, y las olas arrastran la arena.","Las tormentas producen viento, y el viento produce olas. ¿Qué esferas son el aire y el agua?"],
+["La arena caliente que te quema los pies es un ejemplo de:","Conducción","Radiación","Convección","Condensación","La conducción es el calor que pasa por contacto directo, de lo caliente a lo frío.","Tus pies tocan directamente la arena caliente. ¿Qué tipo de transferencia de calor necesita contacto directo?"],
+["La energía del Sol llega a la Tierra a través del espacio por:","Radiación","Conducción","Convección","Erosión","La radiación viaja como ondas electromagnéticas y no necesita materia.","El espacio está vacío, sin materia. ¿Qué transferencia de calor puede viajar a través de la nada?"],
+["El Sol calienta el suelo, el suelo calienta el aire que lo toca y el aire cálido sube. En orden, estos son:","Radiación, conducción, convección","Conducción, radiación, convección","Convección, conducción, radiación","Radiación, convección, conducción","Ondas del Sol, luego calentamiento por contacto, luego movimiento de un fluido que sube.","Paso 1: la energía viaja por el espacio. Paso 2: el contacto calienta el aire. Paso 3: el aire cálido sube. Nombra cada paso."],
+["¿Qué tipo de transferencia de calor NO necesita materia para viajar?","Radiación","Conducción","Convección","Todas necesitan materia","La radiación cruza el vacío del espacio.","La conducción necesita contacto y la convección necesita un fluido. ¿Cuál funciona en el espacio vacío?"],
+["Durante una tormenta eléctrica, la convección hace que:","El aire cálido y húmedo suba, se enfríe y forme nubes muy altas","El aire frío suba","El aire deje de moverse","Las nubes bajen al suelo","El aire cálido sube, el aire frío baja, y esa circulación forma las nubes de tormenta.","La convección es un fluido cálido que sube y un fluido frío que baja. ¿Qué forma el aire húmedo que sube y se enfría?"],
+["El calor latente liberado durante la condensación hace que el aire de la tormenta sea:","Más cálido, así que sube todavía más rápido","Más frío, así que baja","Más seco","Más pesado","El calor liberado mantiene el aire que sube más cálido que lo que lo rodea, y eso alimenta la tormenta.","El calor liberado calienta el aire a su alrededor. ¿El aire más cálido sube más rápido o más lento?"],
+["En una tarde soleada, Plant City (tierra adentro) suele estar más caliente que Clearwater Beach porque:","La tierra se calienta más rápido que el agua","El agua se calienta más rápido que la tierra","Plant City está más cerca del ecuador","Clearwater recibe menos luz solar","El agua tiene un calor específico alto, así que se calienta lentamente. La tierra se calienta rápido.","El agua tiene un calor específico alto, así que se calienta despacio. ¿Qué se calienta más rápido con el sol de la tarde: la tierra o el agua?"],
+["Una brisa marina se forma cuando:","El aire cálido sobre la tierra sube y el aire más fresco del océano entra a reemplazarlo","El aire fresco sobre la tierra baja y sale hacia el mar","El océano está más cálido que la tierra por la tarde","La gravedad de la Luna jala el aire","Este ciclo de convección trae aire más fresco a la costa por la tarde.","El aire sobre la tierra caliente sube. Algo tiene que reemplazar ese aire que sube. ¿De dónde viene el aire más fresco?"],
+["Después de una tormenta, la arena de la playa termina en un banco de arena mar adentro. Esto muestra:","La hidrosfera (olas) moviendo parte de la geosfera (arena)","La biosfera construyendo el banco de arena","La atmósfera congelando la arena","La criosfera derritiendo la duna","Las olas de la tormenta erosionan la playa y depositan la arena mar adentro.","La arena pertenece a una esfera; las olas que la movieron pertenecen a otra. ¿Qué esfera hizo el movimiento?"],
+["Cuando las olas quitan arena de una playa y de las dunas, se llama:","Erosión costera","Condensación","Transpiración","Infiltración","La erosión es quitar y mover sedimento.","Las olas quitaron la arena y se la llevaron. ¿Cuál es la palabra para desgastar y mover sedimento?"],
+["¿Qué impulsa principalmente las corrientes oceánicas de SUPERFICIE?","Los vientos globales","Diferencias de salinidad en lo profundo","Los terremotos","Solo la Luna","El viento que roza el agua empuja las corrientes superficiales.","Piensa en lo que sopla sobre la superficie del océano y arrastra el agua."],
+["Por la rotación de la Tierra (el efecto Coriolis), las corrientes del hemisferio norte se curvan hacia la:","Derecha, formando giros en el sentido de las agujas del reloj","Izquierda, formando giros en sentido contrario a las agujas del reloj","Viajan en línea recta","Se detienen en el ecuador","Coriolis desvía hacia la derecha en el norte y hacia la izquierda en el sur. Los continentes bloquean y redirigen las corrientes.","Coriolis desvía las cosas hacia la DERECHA en el hemisferio norte. Girar a la derecha todo el tiempo da una vuelta en qué sentido?"],
+["¿Qué agua tiene más probabilidad de hundirse y formar una corriente profunda?","Agua fría y muy salada","Agua cálida y dulce","Agua cálida cerca del ecuador","Agua de río que entra al mar","El agua fría y salada es la más densa, así que se hunde.","El agua densa se hunde. ¿Qué hace más densa el agua: más cálida o más fría? ¿Más dulce o más salada?"],
+["El agua del océano se hunde cuando se vuelve:","Más densa","Menos densa","Más cálida","Menos salada","El agua más fría y más salada es más densa.","Las cosas se hunden cuando pesan más para su tamaño. ¿Cómo se llama esa propiedad?"],
+["La circulación termohalina es impulsada por diferencias de:","Temperatura y salinidad, que cambian la densidad","Viento y mareas","Fases de la Luna","Luz solar y nubes","Termo significa calor y halina significa sal.","'Termo' significa calor y 'halina' significa sal. Juntas controlan la densidad."],
+["La cinta transportadora global (circulación termohalina) ayuda a regular el clima al:","Mover calor desde el ecuador hacia los polos","Detener todo movimiento del océano","Añadir sal a la atmósfera","Hacer que todos los océanos tengan la misma temperatura","Esta corriente global lenta redistribuye el calor por todo el planeta.","La cinta transportadora mueve agua por todo el mundo. ¿Qué lleva el agua cálida del ecuador hacia los polos?"],
+["Una costa junto a una corriente oceánica CÁLIDA suele tener:","Un clima más cálido y a menudo más húmedo","Un clima más frío y seco","Ningún efecto en el clima","Más nieve","El agua cálida calienta el aire de arriba y añade humedad.","El agua cálida calienta el aire que tiene encima y se evapora más. Más calor y más evaporación significan qué tipo de clima?"],
+["Las corrientes frías, como la de Canarias o la de Perú, suelen hacer que las costas cercanas sean:","Más frescas y secas","Más cálidas y húmedas","Más calurosas","Tengan más huracanes","El agua fría enfría el aire y reduce la evaporación.","El agua fría enfría el aire y no se evapora mucho. Más fresco y menos humedad significan qué tipo de clima?"],
+["Dos ciudades costeras a la misma latitud tienen climas distintos. ¿Qué lo explica mejor?","Una está junto a una corriente cálida y la otra junto a una corriente fría","Reciben distinta luz solar por la latitud","Las fases de la Luna","Están en distintas zonas horarias","La misma latitud significa luz solar parecida, así que las corrientes hacen la diferencia.","La misma latitud significa la misma luz solar. Entonces, ¿qué otra cosa cerca de la costa podría hacer una más cálida que la otra?"],
+["Europa occidental es más templada que el este de Canadá a la misma latitud principalmente por:","La cálida Corriente del Golfo y la Deriva del Atlántico Norte","La fría Corriente de Canarias","La Corriente de Perú","Una mayor altitud","La Corriente del Golfo lleva calor tropical a través del Atlántico.","¿Qué famosa corriente cálida va del Golfo de México a través del Atlántico hacia Europa?"],
+["En el mapa de corrientes, la Ciudad A (costa sureste de EE. UU.) está junto a la Corriente del Golfo y la Ciudad B (cerca de Portugal y el norte de África) junto a la Corriente de Canarias. ¿Cuál es probablemente más cálida?","La Ciudad A, porque la Corriente del Golfo lleva agua cálida hacia el norte desde los trópicos","La Ciudad B, porque la Corriente de Canarias es cálida","Son iguales","La Ciudad B, porque está más cerca de África","Corriente cálida cerca de A; la fría Corriente de Canarias cerca de B.","La Ciudad A está junto a una corriente que viene de los trópicos. La Ciudad B está junto a una corriente que baja desde el norte."],
+["En el mapa, la Corriente de Canarias fluye:","Hacia el sur a lo largo de la costa de África como corriente fría","Hacia el norte desde el ecuador como corriente cálida","Hacia el este como corriente cálida","Hacia el oeste a través del Pacífico","Trae agua más fresca del norte, bajando por Portugal y el noroeste de África.","La Corriente de Canarias es una corriente FRÍA. Las corrientes frías suelen ir de los polos hacia el ecuador."],
+["Los lugares lejos del ecuador son más fríos principalmente porque:","La superficie curva de la Tierra reparte la misma luz solar sobre un área más grande","La inclinación de la Tierra pone a los polos más lejos del Sol","Están a mayor altitud","Están rodeados de más océano","CORRECCIÓN CLAVE: La clave dice inclinación. La inclinación causa las ESTACIONES. La latitud importa porque la luz del sol llega a la Tierra curva con un ángulo más bajo cerca de los polos.","Piensa en apuntar una linterna directo hacia abajo o en ángulo. Cerca de los polos, la luz del sol llega inclinada a la Tierra curva."],
+["El efecto de sombra pluviométrica causa:","Un lado de barlovento lluvioso y un lado de sotavento seco en una montaña","Un barlovento seco y un sotavento lluvioso","La misma lluvia en ambos lados","Nada de lluvia en ningún lado","El aire sube por el barlovento y deja caer su lluvia. El aire seco baja por el otro lado.","El aire sube por un lado de la montaña y deja caer su lluvia allí. ¿Qué queda para el otro lado?"],
+["Las corrientes oceánicas afectan el clima costero porque:","Llevan agua cálida o fría que calienta o enfría el aire de arriba","Las mareas jalan el aire","Cambian la inclinación de la Tierra","Bloquean la luz del sol","CORRECCIÓN CLAVE: La clave menciona fuerzas de marea. Las corrientes importan por el calor que llevan, no por las mareas.","Las corrientes son agua en movimiento, cálida o fría. ¿Qué le hace esa agua al aire que tiene encima?"],
+["A medida que aumenta la altitud, la temperatura suele:","Disminuir","Aumentar","Quedarse igual","Duplicarse","Más arriba, el aire es más delgado y guarda menos calor, así que es más fresco.","Piensa en subir una montaña alta. ¿Se pone más cálido o más frío al subir?"],
+["¿Por qué una montaña cerca del ecuador puede tener nieve en la cima?","La gran altitud tiene aire delgado que guarda menos calor","Está más cerca del Sol","Su latitud es alta","Las corrientes oceánicas la congelan","La altitud puede pesar más que la latitud.","Incluso cerca del ecuador, los lugares muy altos pueden ser fríos. Piensa en lo delgado que es el aire allá arriba."],
+["Dos lugares a la misma latitud pueden tener climas distintos por:","La altitud, las corrientes oceánicas, la distancia al agua y las montañas","Solo la latitud","Distintas zonas horarias","La Luna","Muchos factores además de la latitud dan forma al clima.","Si la latitud es la misma, busca la opción que enumera varios OTROS factores del clima."],
+["Una ciudad en el lado de sotavento (a favor del viento) de una cordillera probablemente sea:","Seca","Muy lluviosa","Nevada todo el año","Húmeda y tropical","Está en la sombra pluviométrica.","Sotavento es el lado hacia donde sopla el viento después de cruzar la montaña. El aire ya dejó caer su lluvia del otro lado."],
+["Ciudad A: 20 m de altitud, a 5 km del océano. Ciudad B: 2000 m de altitud, 400 km tierra adentro. ¿Cuál probablemente tiene la temperatura promedio MÁS BAJA?","La Ciudad B","La Ciudad A","Son iguales","No se puede predecir","Mayor altitud significa temperaturas más frescas, y estar lejos tierra adentro significa que no hay océano que modere.","Mayor altitud es más frío, y estar lejos del océano significa que no hay agua que modere. ¿Qué ciudad tiene las dos cosas?"],
+["¿Qué dos factores del clima explican mejor por qué la Ciudad B es más fría?","Mayor altitud y distancia del océano","La latitud y la zona horaria","Una corriente oceánica y la Luna","La población y las carreteras","Las dos ciudades están a una latitud parecida, así que la altitud y la distancia al agua hacen la diferencia.","Compara los números: una ciudad está mucho más alta y mucho más lejos del océano."],
+["Comparadas con las ciudades del interior, las ciudades costeras suelen tener:","Inviernos más templados y veranos más frescos","Veranos más calurosos e inviernos más fríos","Exactamente las mismas temperaturas","Ninguna estación","El océano modera las temperaturas.","El océano se calienta y se enfría despacio. ¿Cómo cambia eso los inviernos y veranos de una ciudad costera?"],
+["El agua modera las temperaturas cercanas porque tiene un alto:","Calor específico, así que se calienta y se enfría lentamente","Densidad","Salinidad","Albedo","El agua necesita mucha energía para cambiar de temperatura.","Esta propiedad describe cuánta energía se necesita para cambiar la temperatura de algo."],
+["¿Qué afirmación describe el CLIMA?","La temperatura máxima promedio de julio en Tampa durante 30 años es de unos 90 F","Está lloviendo en Tampa ahora mismo","Mañana hará 85 F","Anoche pasó un frente frío","El clima es el promedio a largo plazo, normalmente de 30 años o más.","El clima es el promedio a largo plazo, normalmente de 30 años o más. ¿Qué opción habla de un promedio de muchos años?"],
+["El tiempo atmosférico es:","Las condiciones de la atmósfera en un lugar y momento determinados","Las condiciones promedio durante 30 años o más","Solo la temperatura","Lo mismo que el clima","El tiempo es a corto plazo; el clima es el patrón a largo plazo.","El tiempo es a corto plazo: lo que está pasando ahora mismo en un lugar."],
+["¿Cuál es un factor del clima EXTERNO (astronómico)?","Los cambios en la órbita de la Tierra","Una erupción volcánica","Un cambio en la circulación del océano","Un aumento de los gases de efecto invernadero","Los factores externos vienen del espacio: variaciones de la órbita y cambios en la energía del Sol.","'Externo' significa que viene de fuera de la Tierra. ¿Qué opción tiene que ver con el camino de la Tierra alrededor del Sol?"],
+["¿Cuál es un factor del clima INTERNO del sistema terrestre?","Una erupción volcánica","Un cambio en la energía que emite el Sol","Los cambios en la órbita de la Tierra","Los cambios en la inclinación del eje de la Tierra","Los factores internos incluyen volcanes, circulación del océano y gases de efecto invernadero.","'Interno' significa que viene de dentro del sistema terrestre. ¿Qué opción viene del propio planeta?"],
+["Según el diagrama del ciclo del carbono, ¿cómo entra el CO2 de la atmósfera al océano?","Se disuelve en el agua de mar (y en la lluvia) en la superficie","Combustión","Respiración","Erupción volcánica","El CO2 se disuelve en el agua del océano donde se tocan el aire y el mar.","Donde el aire toca el mar, el CO2 puede mezclarse con el agua. ¿Qué le pasa a un gas cuando entra en el agua?"],
+["A medida que el océano absorbe más CO2, el agua se vuelve:","Más ácida, y a los corales y mariscos les cuesta más formar sus conchas","Más básica, lo que ayuda a crecer a las conchas","Más salada","Más dulce","El CO2 disuelto forma ácido carbónico. Esto se llama acidificación del océano.","CO2 más agua forma ácido carbónico. ¿Qué les pasa a las conchas en agua más ácida?"],
+["El carbono guardado en los combustibles fósiles pasa a la atmósfera principalmente por:","La combustión (quemarlos)","La fotosíntesis","Disolverse en el agua de mar","El enterramiento","Quemar carbón, petróleo y gas libera el carbono guardado como CO2.","Los combustibles fósiles son carbón, petróleo y gas. ¿Qué les hacemos que libera su carbono?"],
+["La meteorización química de la piedra caliza mueve el carbono hacia:","El agua subterránea y superficial como carbono disuelto","Directamente a las plantas","El espacio exterior","Nuevos combustibles fósiles de inmediato","El agua un poco ácida disuelve la caliza y se lleva el carbono disuelto.","El agua ácida disuelve la piedra caliza. ¿A dónde va a parar ese carbono disuelto?"],
+["El fitoplancton ayuda a mover el carbono en el océano al:","Usar CO2 para la fotosíntesis y luego llevar carbono al fondo marino cuando muere","Quemar combustible y liberar CO2","Hacer el océano más salado","Formar volcanes","Toma CO2 cerca de la superficie. Parte de ese carbono se hunde y queda enterrado.","El fitoplancton son plantas diminutas del océano. ¿Qué proceso usa CO2 y qué les pasa cuando mueren?"],
+["¿Qué dos procesos LIBERAN carbono a la atmósfera?","La respiración y la combustión","La fotosíntesis y el enterramiento","La fotosíntesis y la respiración","El enterramiento y la formación de conchas","Los dos convierten el carbono guardado otra vez en CO2.","Liberar significa devolver CO2 al aire. ¿Qué procesos hacen los seres vivos y el fuego?"],
+["¿Qué dos procesos ALMACENAN carbono?","La fotosíntesis y el enterramiento (formación de rocas y combustibles fósiles)","La combustión y la respiración","Los volcanes y quemar","La descomposición y la combustión","Sacan carbono del aire y lo guardan.","Almacenar significa sacar carbono del aire y guardarlo. ¿Qué proceso usan las plantas y qué pasa cuando las cosas quedan enterradas?"],
+["Los organismos marinos ayudan a formar piedra caliza al:","Construir conchas de carbonato de calcio que se acumulan, quedan enterradas y se compactan","Comer rocas","Exhalar caliza","Derretir arena","Las conchas y esqueletos se convierten en caliza a lo largo de millones de años.","Las conchas están hechas de carbonato de calcio. Durante millones de años se acumulan y se aprietan hasta formar roca."],
+["La piedra caliza es un importante ___ de carbono a largo plazo:","Sumidero, que guarda carbono por millones de años","Fuente que libera carbono rápidamente","Capa de la atmósfera","Combustible para autos","La caliza guarda enormes cantidades de carbono. La meteorización lo libera lentamente al agua.","La caliza guarda muchísimo carbono por muchísimo tiempo. ¿Es un lugar que guarda carbono o que lo libera?"],
+["Se espera que el aumento del CO2 en la atmósfera:","Suba las temperaturas globales al atrapar más calor","Enfríe el planeta","No tenga ningún efecto","Baje el nivel del mar","El CO2 es un gas de efecto invernadero.","El CO2 es un gas de efecto invernadero. ¿Qué hacen los gases de efecto invernadero con el calor?"],
+["A medida que el océano absorbe más CO2, los corales y mariscos:","Tienen dificultad para formar conchas y esqueletos de carbonato de calcio","Forman conchas más gruesas","No se ven afectados","Se mudan a tierra firme","El agua más ácida hace más difícil formar conchas.","El agua más ácida hace difícil formar carbonato de calcio. ¿Qué construyen con él los corales y mariscos?"],
+["Un SUMIDERO de carbono es algo que:","Absorbe y guarda más carbono del que libera","Libera más carbono del que absorbe","Quema combustible","No contiene carbono","Algunos ejemplos son los bosques, los océanos y la piedra caliza.","Un sumidero 'drena' carbono del aire. ¿Absorbe más o libera más?"],
+["¿Qué par son AMBOS fuentes de carbono?","Quemar combustibles fósiles y las erupciones volcánicas","Los bosques y los océanos","La caliza y los bosques","El fitoplancton y el suelo","Las fuentes liberan más carbono del que guardan.","Una fuente libera carbono al aire. Busca dos cosas que pongan CO2 en la atmósfera."],
+["Los anillos de los árboles revelan el clima del pasado porque:","Se forman anillos anchos en años cálidos y húmedos, y anillos angostos en años secos o fríos","Los árboles cuentan sus propias hojas","La corteza cambia de color cada año","Árboles más altos significan años más cálidos","Cada anillo es un año de crecimiento.","Los árboles crecen más en los buenos años. ¿Qué tipo de años hacen crecer mucho a un árbol?"],
+["Una LIMITACIÓN de los anillos de los árboles como evidencia del clima es que:","Solo llegan unos miles de años atrás y solo donde crecen árboles","Llegan millones de años atrás","Cubren todo el planeta por igual","Miden el CO2 directamente","Los núcleos de hielo y los sedimentos llegan mucho más atrás en el tiempo.","Piensa en qué tan viejos son los árboles más antiguos y dónde pueden crecer árboles."],
+["Las capas de sedimento de océanos o lagos revelan el clima del pasado mediante:","El polen, los fósiles diminutos y la química de cada capa","El color del agua hoy","La cantidad de peces que viven ahí ahora","La altura de las mareas","Cada capa registra las condiciones del momento en que se depositó.","Cada capa se asienta en un momento distinto. ¿Qué cosas diminutas en la capa te pueden hablar de las plantas y el clima?"],
+["¿Cuál es una OBSERVACIÓN de un registro indirecto (proxy)?","Una capa de un núcleo de hielo contiene 190 ppm de CO2","La Tierra estaba en una edad de hielo en ese momento","Los glaciares se extendieron porque el CO2 estaba bajo","El clima era más frío por la órbita","Una observación es la medición en sí.","Una observación es solo la medición, sin explicación. ¿Qué opción es un número que alguien midió?"],
+["¿Cuál es una INFERENCIA sobre el clima del pasado?","Los anillos angostos significan que esos años probablemente fueron secos","Este árbol tiene 120 anillos","Una capa de sedimento mide 2 cm de grosor","El fósil es una hoja de palmera","Una inferencia interpreta lo que significa la medición.","Una inferencia explica lo que significa una medición. Busca la palabra 'probablemente' o una explicación."],
+["¿Por qué los registros indirectos de muchos lugares son mejor evidencia que un solo registro local?","Muestran si un cambio fue global y no solo local","Un solo lugar siempre está equivocado","Más registros cuestan menos","Siempre coinciden automáticamente","Registros que coinciden en todo el mundo descartan causas locales.","Un lugar podría cambiar por una razón local. ¿Qué te dicen registros que coinciden en muchos lugares?"],
+["Si los núcleos de hielo de la Antártida Y de Groenlandia muestran enfriamiento al mismo tiempo, los científicos pueden estar más seguros de que el enfriamiento fue:","Extenso o global","Solo local en la Antártida","Causado por un volcán en Groenlandia","Un error de medición","Que dos registros lejanos coincidan es una evidencia fuerte.","La Antártida y Groenlandia están en extremos opuestos de la Tierra. Si ambas muestran enfriamiento a la vez, ¿qué tan grande fue?"],
+["Las burbujas de aire atrapadas en los núcleos de hielo les dicen a los científicos sobre:","Los gases de la atmósfera del pasado, como el CO2","La profundidad del océano en el pasado","Los terremotos","Solo las manchas solares","Las burbujas son muestras de aire antiguo.","Las burbujas son muestras diminutas de algo de hace mucho tiempo. ¿Qué está atrapado dentro de una burbuja?"],
+["Los núcleos de hielo muestran que durante los períodos glaciales fríos, los niveles de CO2 eran:","Más bajos, alrededor de 180 a 200 ppm","Más altos que hoy","Iguales que hoy","Cero","El CO2 bajo coincide con los períodos fríos; el CO2 más alto coincide con los interglaciales cálidos.","El CO2 bajo coincide con los períodos fríos. ¿Qué opción da el número bajo?"],
+["¿Qué ciclo orbital cambia la inclinación de la Tierra entre unos 22 y 24.5 grados aproximadamente cada 41,000 años?","La inclinación del eje (oblicuidad)","La excentricidad (forma de la órbita)","La precesión (bamboleo del eje)","La rotación diaria","Más inclinación significa estaciones más marcadas.","La pregunta describe un cambio en la inclinación de la Tierra. ¿Qué nombre de ciclo significa inclinación?"],
+["En la gráfica de Milankovitch, ¿qué ciclo se repite aproximadamente cada 100,000 años?","La excentricidad (forma de la órbita)","La inclinación del eje","La precesión","La rotación","La órbita cambia lentamente de más circular a más elíptica.","Este ciclo cambia la FORMA de la órbita de la Tierra, de más redonda a más ovalada."],
+["Los cambios en la órbita de la Tierra afectan el clima al:","Cambiar cuánta luz solar llega a distintas latitudes y estaciones","Cambiar el tamaño del Sol","Añadir CO2 al aire","Hacer que los días duren 30 horas","Los ciclos de Milankovitch cambian la cantidad y la distribución de la energía solar, y ayudan a provocar edades de hielo.","Los ciclos orbitales no cambian el Sol. Cambian DÓNDE y CUÁNDO la luz del sol llega a la Tierra."],
+["Las grandes erupciones volcánicas pueden enfriar la Tierra por uno o dos años porque:","La ceniza y las partículas de azufre en lo alto de la atmósfera reflejan la luz solar","La lava enfría el océano","Los volcanes solo liberan oxígeno","Las erupciones alejan a la Tierra del Sol","Llega menos luz solar a la superficie.","Las partículas en lo alto del cielo funcionan como una sombrilla. ¿Qué impiden que llegue al suelo?"],
+["¿Por qué el enfriamiento volcánico es solo a CORTO plazo?","Las partículas se asientan o la lluvia las saca de la atmósfera en pocos años","Los volcanes hacen erupción todos los días","El Sol se calienta más después","El océano absorbe la ceniza al instante","Cuando los aerosoles desaparecen, vuelve la luz solar normal.","La ceniza y las partículas de azufre no se quedan arriba para siempre. ¿Qué les pasa después de unos años?"],
+["Se encuentran fósiles de plantas tropicales en una región que hoy es fría y está cubierta de glaciares. La mejor inferencia es:","La región tuvo alguna vez un clima mucho más cálido, o estuvo más cerca del ecuador","Las plantas pueden crecer dentro del hielo","Alguien plantó los fósiles","La región siempre ha sido fría","Los fósiles son evidencia de un clima cálido en el pasado (o del movimiento de las placas).","Las plantas tropicales no pueden crecer en el hielo. Entonces, ¿qué debió ser distinto en este lugar hace mucho tiempo?"],
+["¿Qué evidencia FORTALECERÍA esa inferencia?","Otros fósiles de clima cálido y capas de roca de la misma edad","Otra foto del mismo fósil","El reporte del tiempo de hoy","Un anillo de un árbol vivo","La evidencia independiente del mismo período apoya la inferencia.","Para fortalecer una inferencia, busca MÁS evidencia independiente del mismo período."],
+["En la gráfica de CO2 y temperatura, ¿cómo se relacionan los dos?","Suben y bajan juntos (correlación positiva)","Cuando el CO2 sube, la temperatura baja","No hay relación","La temperatura se mantiene constante","Los picos coinciden en los interglaciales cálidos y las bajadas en los glaciales.","Mira los picos y las bajadas de la gráfica. ¿Las dos líneas suben y bajan al mismo tiempo?"],
+["¿Por qué esta correlación por sí sola no DEMUESTRA que el CO2 causó los cambios de temperatura?","Otro factor (como los cambios orbitales) podría afectar a ambos, así que se necesita más evidencia","La correlación siempre demuestra causalidad","La gráfica debe estar mal","El CO2 no se puede medir","La correlación muestra un patrón; la causalidad necesita mecanismos y más evidencia.","Que dos cosas se muevan juntas no significa que una cause la otra. ¿Podría otra cosa estar causando ambas?"],
+["Para confirmar un antiguo evento de calentamiento global, el MEJOR estudio:","Compararía varios tipos de registros (núcleos de hielo, sedimentos, fósiles) de muchos lugares del mundo","Estudiaría un árbol en un pueblo","Miraría el tiempo de este año","Usaría un solo fósil","Varios tipos de evidencia y una amplia cobertura geográfica son la prueba más fuerte.","El estudio más fuerte usa MUCHOS tipos de evidencia de MUCHOS lugares del mundo."],
+["¿Qué patrón APOYARÍA un antiguo evento de calentamiento global?","Fósiles de clima cálido y señales químicas de calentamiento al mismo tiempo en muchos lugares","Calentamiento en un solo lugar","Edades distintas en cada lugar","Capas más frías en todas partes","Una señal que coincide al mismo tiempo en todo el mundo apoya un evento global.","Para un evento GLOBAL, la señal debe aparecer al mismo tiempo en muchos lugares."]
+];
+var TOPIC_ES={
+"1.1":"El Sol impulsa el ciclo del agua. La evaporación y la transpiración ponen vapor de agua en el aire. El vapor que sube se enfría y se condensa en nubes, liberando calor latente. La lluvia se infiltra (se absorbe y recarga el acuífero) o se convierte en escorrentía. El pavimento causa más escorrentía; los humedales y los bosques dejan que el agua se absorba. Bombear demasiado baja el nivel freático y puede meter agua salada en los pozos de la costa.",
+"1.2":"Frentes fríos: aire que sube rápido, tormentas, y luego aire más fresco y seco con vientos del noroeste y presión en aumento. Frentes cálidos: lluvia ligera y constante, y luego aire más cálido. Los frentes estacionarios no se mueven; los frentes ocluidos se forman cuando un frente frío alcanza a uno cálido. Altas presiones = aire que baja, cielos despejados. Bajas presiones = aire que sube, nubes, lluvia. El radar muestra la precipitación; los satélites muestran las nubes en áreas grandes. Menor presión significa una tormenta más fuerte y vientos más rápidos. Las categorías de huracanes usan el viento sostenido (la Categoría 1 empieza en 74 mph; 1 km/h son unas 0.62 mph). Los modelos físicos son prácticos; los modelos de computadora resuelven ecuaciones. Los pronósticos son mejores de 1 a 3 días.",
+"1.3":"Los huracanes se forman sobre agua oceánica cálida (80 F o más), a unos 5 a 20 grados del ecuador. El agua cálida se evapora, el aire húmedo sube, la condensación libera calor latente y la presión baja. El viento sopla de la alta a la baja presión, y una diferencia mayor significa viento más rápido. Las bajas presiones del hemisferio norte giran en sentido contrario a las agujas del reloj, y los vientos de dirección empujan las tormentas. Las tormentas se debilitan sobre tierra o agua fría. La marejada ciclónica es agua de mar empujada a la costa y es peor durante una marea viva (Sol, Luna y Tierra alineados). Una observación es algo que se ve o se mide; una inferencia es una conclusión a partir de ella.",
+"1.4":"La lluvia absorbe CO2 y se convierte en ácido carbónico débil, que disuelve lentamente la piedra caliza. La caliza de Florida se formó con conchas marinas cuando mares poco profundos cubrían el estado. La disolución forma cuevas, y los techos delgados de las cuevas se derrumban y forman sumideros. La lluvia llega al Acuífero de Florida por infiltración a través de la caliza porosa. Bombear agua subterránea quita el soporte de los techos de las cuevas. Los constructores buscan cuevas con radar de penetración terrestre, perforaciones de prueba, mapas de sumideros y datos del agua subterránea.",
+"1.5":"Las esferas de la Tierra: atmósfera (aire, cerca de 78% nitrógeno y 21% oxígeno), hidrosfera (agua líquida), criosfera (hielo), geosfera (roca, arena, suelo, interior) y biosfera (seres vivos). El calor se mueve por radiación (ondas, no necesita materia, como la luz del sol), conducción (contacto directo) y convección (fluido cálido que sube). El calor latente de la condensación alimenta las tormentas. El agua tiene un calor específico alto, así que la tierra se calienta más rápido que el agua, lo que causa las brisas marinas. Las olas que erosionan una playa son la hidrosfera moviendo la geosfera.",
+"2.1":"Las corrientes superficiales son empujadas por los vientos globales y desviadas por el efecto Coriolis (hacia la derecha en el hemisferio norte, formando giros en el sentido de las agujas del reloj). Las corrientes profundas son impulsadas por la densidad: el agua fría y salada es la más densa y se hunde. Esta circulación termohalina (la cinta transportadora global) lleva calor del ecuador hacia los polos. Las corrientes cálidas como la Corriente del Golfo hacen las costas más cálidas y húmedas; las corrientes frías como la de Canarias y la de Perú las hacen más frescas y secas.",
+"2.2":"Factores del clima: latitud (la luz del sol se reparte más cerca de los polos en la Tierra curva), altitud (más alto es más frío), distancia al agua (el alto calor específico del agua mantiene templadas las costas), corrientes oceánicas (llevan calor) y montañas (sombra pluviométrica: lado de barlovento húmedo, lado de sotavento seco). El tiempo son las condiciones a corto plazo; el clima es el promedio de 30 años o más. Los factores externos del clima vienen del espacio (la órbita de la Tierra, la energía del Sol). Los internos vienen de la Tierra (volcanes, circulación del océano, gases de efecto invernadero).",
+"2.3":"El carbono se mueve entre el aire, el océano, los seres vivos y las rocas. Las fuentes liberan carbono (respiración, quema de combustibles, volcanes). Los sumideros lo guardan (fotosíntesis, bosques, océanos, caliza, enterramiento). El CO2 se disuelve en el agua de mar y forma ácido carbónico, así que la acidificación del océano dificulta que corales y mariscos formen conchas. El fitoplancton toma CO2 y lleva carbono al fondo marino cuando muere. Las conchas marinas se convierten en caliza, un sumidero de carbono a largo plazo. Más CO2 en el aire atrapa más calor.",
+"2.4":"Evidencia indirecta (proxy) del clima pasado: anillos de árboles (anchos = cálido y húmedo; solo unos miles de años), capas de sedimento (polen, fósiles diminutos, química) y núcleos de hielo (las burbujas de aire guardan CO2 antiguo; los períodos glaciales fríos tenían unas 180 a 200 ppm). Los registros de muchos lugares muestran si un cambio fue global. Los ciclos de Milankovitch cambian cómo llega la luz del sol a la Tierra: inclinación cada unos 41,000 años, forma de la órbita (excentricidad) cada unos 100,000 años. Las partículas volcánicas enfrían la Tierra solo por uno o dos años. El CO2 y la temperatura suben y bajan juntos, pero la correlación sola no demuestra la causa."
+};
+var SECS_ES={"1.1":"Tormentas de la tarde (ciclo del agua)","1.2":"Pronóstico del tiempo","1.3":"Huracanes","1.4":"Topografía kárstica","1.5":"Sistemas de la Tierra y calor","2.1":"Corrientes oceánicas","2.2":"Factores del clima","2.3":"Ciclo del carbono","2.4":"Edades de hielo y evidencia indirecta"};
+
+/* ===== LANGUAGE: English / Español =====
+   QES holds the Spanish question bank, in the same order as QB:
+   [question, correct, wrong1, wrong2, wrong3, explanation, hint].
+   Screen and game text goes through T(): DOM text nodes are translated by an observer,
+   canvas text by a fillText wrapper. Elements with class "nt" are never translated. */
+var LANG=(function(){ try{ return localStorage.getItem("essrev_lang")==="es"?"es":"en"; }catch(e){ return "en"; } })();
+function X(en,es){ return LANG==="es"?es:en; }
+function trS(s){ return T(s); }
+function qT(i){ if(LANG==="es" && QES[i]) return QES[i]; var q=QB[i]; return [q[3],q[4],q[5],q[6],q[7],q[8],QHINT[i]]; }
+function topicTxt(id){ return LANG==="es"?(TOPIC_ES[id]||""):(TOPIC[id]||""); }
+var TRC={}, TROUT={}, TRMISS={};
+function T(s){
+  if(LANG!=="es" || typeof s!=="string") return s;
+  if(TRC.hasOwnProperty(s)) return TRC[s];
+  var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/), core=m[2], r=s;
+  if(core && /[A-Za-z]/.test(core)){
+    if(TROUT[core]) r=s; else { var t=trOne(core); if(t==null) TRMISS[core]=1; else r=m[1]+t+m[3]; }
+  }
+  TRC[s]=r; if(r!==s) TROUT[r.replace(/^\s+|\s+$/g,"")]=1; return r;
+}
+function trOne(c){
+  if(TRD.hasOwnProperty(c)) return TRD[c];
+  var nums=[], tpl=c.replace(/\$?\d[\d,]*(\.\d+)?/g,function(x){ nums.push(x); return "#"; });
+  if(nums.length && TRD.hasOwnProperty(tpl)){ var k=0; return TRD[tpl].replace(/#/g,function(){ return nums[k++]; }); }
+  for(var i=0;i<TRDL.length;i++){ var mm=c.match(TRDL[i][0]); if(mm) return TRDL[i][1](mm); }
+  var seps=["  •  "," • "," · ","  |  "," | ",": "," - "," = "];
+  for(i=0;i<seps.length;i++){ if(c.indexOf(seps[i])>0){ var ps=c.split(seps[i]), ok=true;
+    for(var j=0;j<ps.length;j++){ if(!/[A-Za-z]/.test(ps[j])) continue; var pt=trOne(ps[j]); if(pt==null){ ok=false; break; } ps[j]=pt; }
+    if(ok) return ps.join(seps[i]); } }
+  return null;
+}
+function trSkip(n){ for(var p=n.parentNode;p && p.nodeType===1;p=p.parentNode){ if(p.classList && p.classList.contains("nt")) return true; var tn=p.tagName; if(tn==="SCRIPT"||tn==="STYLE") return true; } return false; }
+function trNode(n){
+  var v=n.nodeValue; if(n.__out===v) return;
+  n.__en=v; n.__out=null;
+  if(LANG!=="es" || !/[A-Za-z]/.test(v) || trSkip(n)) return;
+  var t=T(v); if(t!==v){ n.__out=t; n.nodeValue=t; }
+}
+function trPh(el){ if(el.__enph==null) el.__enph=el.getAttribute("placeholder")||""; el.setAttribute("placeholder",LANG==="es"?T(el.__enph):el.__enph); }
+function trTree(root){
+  if(root.nodeType===3){ trNode(root); return; }
+  if(root.nodeType!==1) return;
+  var w=document.createTreeWalker(root,4,null,false), n, a=[]; while((n=w.nextNode())) a.push(n);
+  for(var i=0;i<a.length;i++) trNode(a[i]);
+  if(root.querySelectorAll){ var ins=root.querySelectorAll("input[placeholder]"); for(i=0;i<ins.length;i++) trPh(ins[i]); }
+}
+function relangDOM(){
+  var w=document.createTreeWalker($("app"),4,null,false), n, a=[]; while((n=w.nextNode())) a.push(n);
+  for(var i=0;i<a.length;i++){ n=a[i]; if(n.__en!=null && n.__out===n.nodeValue){ n.__out=null; n.nodeValue=n.__en; } }
+  trTree($("app"));
+}
+(function(){
+  var P=window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if(!P) return;
+  var f=P.fillText, s=P.strokeText;
+  /* Spanish text runs longer: squeeze it so it stays on screen */
+  var fit=function(c,o,t,x,mw){ if(mw!==undefined || t===o || !c.canvas || !c.canvas.clientWidth) return mw;
+    var W=c.canvas.clientWidth, al=c.textAlign, m=c.getTransform?c.getTransform():null, sx=m?m.a/(window.devicePixelRatio||1):1, gx=m?(m.e/(window.devicePixelRatio||1)+x*sx):x, room;
+    if(al==="center") room=2*Math.min(gx,W-gx)-8; else if(al==="right"||al==="end") room=gx-4; else room=W-gx-4;
+    room=room/(sx||1); return (room>20 && c.measureText(t).width>room)?room:undefined; };
+  P.fillText=function(t,x,y,mw){ var o=t; t=T(t); mw=fit(this,o,t,x,mw); return mw===undefined?f.call(this,t,x,y):f.call(this,t,x,y,mw); };
+  P.strokeText=function(t,x,y,mw){ var o=t; t=T(t); mw=fit(this,o,t,x,mw); return mw===undefined?s.call(this,t,x,y):s.call(this,t,x,y,mw); };
+})();
+function trWatch(){
+  if(!window.MutationObserver) return;
+  new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i];
+    if(m.type==="characterData") trNode(m.target);
+    else for(var j=0;j<m.addedNodes.length;j++) trTree(m.addedNodes[j]); } }).observe($("app"),{childList:true,subtree:true,characterData:true});
+  trTree($("app"));
+}
+function setLang(l){
+  LANG=l; try{ localStorage.setItem("essrev_lang",l); }catch(e){}
+  document.documentElement.lang=l; TRC={};
+  relangDOM(); drawSecList(); drawModeGrid(); drawLangPills();
+  var cs=curScr();
+  if(cs==="scrQuiz" && ST.cur) fillQ();
+  if(cs==="scrPick") showPick();
+  if(cs==="scrGame" && !GM.run) drawGame();
+}
+function drawLangPills(){ var a=document.querySelectorAll(".langEn"), b=document.querySelectorAll(".langEs"), i; for(i=0;i<a.length;i++) a[i].className="pill langEn"+(LANG==="en"?" on":""); for(i=0;i<b.length;i++) b[i].className="pill langEs"+(LANG==="es"?" on":""); }
+function langPillsHTML(){ return '<div class="grid nt"><div class="pill langEn'+(LANG==="en"?" on":"")+'">English</div><div class="pill langEs'+(LANG==="es"?" on":"")+'">Español</div></div>'; }
+function bindLangPills(root){ var a=root.querySelectorAll(".langEn"), b=root.querySelectorAll(".langEs"), i;
+  for(i=0;i<a.length;i++) tap(a[i],function(){ if(LANG!=="en"){ SFX.click(); setLang("en"); } });
+  for(i=0;i<b.length;i++) tap(b[i],function(){ if(LANG!=="es"){ SFX.click(); setLang("es"); } }); }
+/* Spanish screen and game text. # stands for any number. */
+var TRDL=[
+ [/^(SC\.[\dA-Z.]+|ESS|[A-D]|P\d|[a-z]+\d*|[A-Za-z]{1,2})$/,function(m){ return m[0]; }],
+ [/^(.+) APPEARS!$/,function(m){ return "¡APARECE "+T(m[1])+"!"; }],
+ [/^(.+) IS DOWN! BACK IN (\d+)s$/,function(m){ return "¡"+T(m[1])+" CAYÓ! VUELVE EN "+m[2]+"s"; }],
+ [/^(.+) IS READY! TAP TO MOVE$/,function(m){ return "¡"+T(m[1])+" ESTÁ LISTO! TOCA PARA MOVERLO"; }],
+ [/^(.+) DEFEATED! \+(\d+)$/,function(m){ return "¡"+T(m[1])+" DERROTADO! +"+m[2]; }],
+ [/^(.+) DEFEATED!$/,function(m){ return "¡"+T(m[1])+" DERROTADO!"; }],
+ [/^Lost your (.+)!$/,function(m){ return "¡Perdiste: "+T(m[1])+"!"; }],
+ [/^Already has (.+)$/,function(m){ return "Ya tiene "+T(m[1]).toLowerCase(); }],
+ [/^WRONG! Need (.+)$/,function(m){ return "¡MAL! Falta "+T(m[1]); }],
+ [/^Need (.+)$/,function(m){ return "Falta "+T(m[1]); }],
+ [/^Not enough (.+)$/,function(m){ return "No hay suficiente "+T(m[1]).toLowerCase(); }],
+ [/^BOSS: (.+?)(!?)$/,function(m){ return (m[2]?"¡":"")+"JEFE: "+T(m[1])+m[2]; }],
+ [/^★ (.+)$/,function(m){ return "★ "+T(m[1]); }],
+ [/^TEST (.+)$/,function(m){ return "PROBAR "+T(m[1]); }],
+ [/^\+(\d+) (.+)$/,function(m){ var t=trOne(m[2]); return t==null?null:"+"+m[1]+" "+t; }],
+ [/^(.+) (-\d+)$/,function(m){ var t=trOne(m[1]); return t==null?null:t+" "+m[2]; }]
+];
+var TRD={
+/* title */
+"EARTH SPACE":"TIERRA Y ESPACIO","REVIEW ARCADE":"ARCADE DE REPASO","SEMESTER 1 EXAM PREP":"REPASO: EXAMEN DEL SEMESTRE 1",
+"Your name":"Tu nombre","First and last name":"Nombre y apellido","Class period":"Período de clase","How will you play?":"¿Cómo quieres jugar?",
+"By time":"Por tiempo","By questions":"Por preguntas","All questions":"Todas las preguntas","# questions":"# preguntas","# min":"# min",
+"Sections to review":"Secciones para repasar","All":"Todas","Unit #":"Unidad #","Sections you miss more will show up more often.":"Las secciones que fallas más saldrán más seguido.",
+"START":"EMPEZAR","HALL OF FAME":"SALÓN DE LA FAMA",
+"Answer 4 questions, then pick a bonus game. Every right answer adds 5 seconds to your bonus game.":"Contesta 4 preguntas y luego elige un juego extra. Cada respuesta correcta suma 5 segundos a tu juego extra.",
+"Answer questions until time runs out. The clock stops while you play bonus games.":"Contesta preguntas hasta que se acabe el tiempo. El reloj se detiene mientras juegas los juegos extra.",
+/* quiz */
+"Round #":"Ronda #","Round":"Ronda","Review":"Repaso","Review #/#":"Repaso #/#","Q #/#":"P #/#","#:# UP":"#:# FIN","#/# · # to fix":"#/# · # por corregir",
+"HINT":"PISTA","NEXT":"SIGUIENTE","NEXT QUESTION":"SIGUIENTE PREGUNTA","NEXT QUESTIONS":"SIGUIENTES PREGUNTAS","NEXT REVIEW QUESTION":"SIGUIENTE PREGUNTA DE REPASO",
+"BONUS GAME!":"¡JUEGO EXTRA!","SEE REPORT":"VER REPORTE","End session":"Terminar sesión","Tap again to end":"Toca otra vez para terminar",
+"Day":"Día","Sea Surface Temp (F)":"Temp. del mar (F)","Air Pressure (hPa)":"Presión del aire (hPa)","Wind (km/h)":"Viento (km/h)","Humidity (%)":"Humedad (%)",
+/* pick */
+"BONUS GAME":"JUEGO EXTRA","ROUND DONE":"RONDA TERMINADA","# of # right":"# de # correctas","# of # right: # seconds":"# de # correctas: # segundos",
+"RANDOM GAME":"JUEGO AL AZAR","SKIP GAME":"SALTAR JUEGO","STOP HERE: SEE RESULTS SO FAR":"PARAR AQUÍ: VER RESULTADOS HASTA AHORA",
+"Skip all games: just do questions":"Saltar todos los juegos: solo preguntas","Turn bonus games back on":"Volver a activar los juegos extra","CONTINUE":"CONTINUAR",
+"Next: wave #":"Siguiente: oleada #","# gold":"# de oro","Map #":"Mapa #","# wood":"# de madera","Shift #":"Turno #","bank #":"banco #","Next: level #":"Siguiente: nivel #",
+/* games */
+"FRUIT SLICE":"CORTA FRUTAS","CRAZY SUSHI CHEF":"CHEF DE SUSHI LOCO","CAN SHOOTER":"TIRO A LAS LATAS","PAINTBALL RANGE":"CAMPO DE PAINTBALL","CASTLE DEFENSE":"DEFENSA DEL CASTILLO","GEM GRAB":"ATRAPA GEMAS","CLAN WARS":"GUERRA DE CLANES","BURGER RUSH":"HAMBURGUESERÍA","SODA SLIDE":"DESLIZA REFRESCOS","FRUIT":"FRUTAS",
+"Swipe to slice fruit. Avoid the bombs!":"Desliza el dedo para cortar frutas. ¡Evita las bombas!",
+"Customers line up to order sushi! Swipe the ingredients in their order, one at a time, as they fly across the board. Faster service means bigger tips. Don't chop the pufferfish!":"¡Los clientes hacen fila para pedir sushi! Corta los ingredientes en el orden del pedido, uno a la vez, mientras vuelan por la tabla. Servir más rápido da mejores propinas. ¡No cortes el pez globo!",
+"Tap to shoot the cans flying through the air. Hit the same can again and again to keep it up for bigger points. Red center = bullseye. Don't hit the birds!":"Toca para dispararles a las latas que vuelan por el aire. Dale a la misma lata una y otra vez para mantenerla arriba y ganar más puntos. Centro rojo = diana. ¡No les des a los pájaros!",
+"Splat the bad guys in masks before they shoot you! A flashing ! means they are about to fire. You have 5 hearts. Friends show their faces, so don't hit them!":"¡Mancha a los malos con máscara antes de que te disparen! Un ! que parpadea significa que van a disparar. Tienes 5 corazones. Los amigos muestran la cara, ¡así que no les des!",
+"Build archers, mages, knights and catapults to stop the monsters. Tap a tower to upgrade it, tap monsters to zap them. Right answers earn 30 gold, and your towers stay for the next wave!":"Construye arqueros, magos, caballeros y catapultas para detener a los monstruos. Toca una torre para mejorarla y toca a los monstruos para electrocutarlos. Las respuestas correctas dan 30 de oro, ¡y tus torres se quedan para la siguiente oleada!",
+"Touch gems and treasure as they fly by and fall from the sky. Crowns and gold bars are worth the most. Avoid mines, dynamite and bombs!":"Toca las gemas y tesoros que vuelan y caen del cielo. Las coronas y los lingotes de oro valen más. ¡Evita las minas, la dinamita y las bombas!",
+"Lead the humans, orcs or monsters! Workers gather gold and wood. Tap a + spot to build, then train an army with the buttons at the bottom. Take the rich mine in the middle and smash their town hall. Your village and army stay for next round, and right answers add 20 gold.":"¡Dirige a los humanos, los orcos o los monstruos! Los trabajadores juntan oro y madera. Toca un lugar con + para construir y entrena un ejército con los botones de abajo. Toma la mina rica del centro y destruye su ayuntamiento. Tu aldea y tu ejército se quedan para la siguiente ronda, y las respuestas correctas suman 20 de oro.",
+"Run a burger shop! Tap the grill to cook a patty, tap FLIP!, then tap it when READY. Add toppings, fry fries, and tap SERVE to match each order. Serve the whole wave of customers (4 to start, 1 more each shift), then cash out, see your profit and buy upgrades.":"¡Maneja una hamburguesería! Toca la parrilla para cocinar una carne, toca ¡VOLTEAR! y luego tócala cuando esté LISTA. Agrega ingredientes, fríe papas y toca SERVIR para que coincida con cada pedido. Atiende a toda la ola de clientes (4 al principio, 1 más cada turno), luego cobra, mira tus ganancias y compra mejoras.",
+"Customers walk up to the soda bars. Pick the flavor they want at the bottom, then tap their bar to slide a drink. Tap tip coins! Finish every customer in the level to clear it. Each time you play, the next level is harder.":"Los clientes se acercan a las barras de refrescos. Elige abajo el sabor que quieren y toca su barra para deslizarles la bebida. ¡Toca las monedas de propina! Atiende a todos los clientes del nivel para superarlo. Cada vez que juegas, el siguiente nivel es más difícil.",
+"Best:":"Récord:","GO!":"¡A JUGAR!","WAVE #":"OLEADA #","LEVEL #":"NIVEL #","# CUSTOMERS":"# CLIENTES","SHIFT #":"TURNO #","MAP #":"MAPA #","SEASON #":"TEMPORADA #","# SECONDS":"# SEGUNDOS","TEACHER TEST":"PRUEBA DE MAESTRO",
+"BUSIER: LESS PATIENCE, BIGGER ORDERS":"MÁS LLENO: MENOS PACIENCIA, PEDIDOS MÁS GRANDES","# gold to spend":"# de oro para gastar","New this level":"Nuevo en este nivel","# LEFT":"QUEDAN #",
+"TIME!":"¡TIEMPO!","OUT OF HEARTS!":"¡SIN CORAZONES!","SHIFT OVER!":"¡FIN DEL TURNO!","LEVEL # CLEAR!":"¡NIVEL # SUPERADO!","WAVE # CLEARED!":"¡OLEADA # SUPERADA!","THE CASTLE FELL!":"¡CAYÓ EL CASTILLO!","VICTORY!":"¡VICTORIA!","YOUR TOWN HALL FELL!":"¡CAYÓ TU AYUNTAMIENTO!",
+"NEW GAME RECORD!":"¡NUEVO RÉCORD!","TEACHER TEST: NOT SAVED":"PRUEBA DE MAESTRO: NO SE GUARDA","BACK TO TEST MENU":"VOLVER AL MENÚ DE PRUEBAS",
+/* done + report */
+"ALL # DONE!":"¡LAS # LISTAS!","EVERY QUESTION ANSWERED RIGHT":"TODAS LAS PREGUNTAS CONTESTADAS BIEN","PRACTICE SET COMPLETE":"PRÁCTICA COMPLETA","Skip to report":"Ir al reporte",
+"Perfect! You didn't miss any.":"¡Perfecto! No fallaste ninguna.",
+"SESSION REPORT":"REPORTE DE LA SESIÓN","SCREENSHOT THIS AND TURN IT IN ON CANVAS":"TOMA UNA CAPTURA Y ENTRÉGALA EN CANVAS","RESULTS SO FAR":"RESULTADOS HASTA AHORA","YOUR SESSION IS STILL GOING":"TU SESIÓN SIGUE EN CURSO",
+"CONTINUE REVIEWING":"SEGUIR REPASANDO","FINISH AND SAVE MY REPORT":"TERMINAR Y GUARDAR MI REPORTE","PLAY AGAIN":"JUGAR OTRA VEZ",
+"ESS Semester 1 Review":"Repaso ESS Semestre 1","Name":"Nombre","Language":"Idioma","Period":"Período","Date":"Fecha","#/#/# #:# AM":"#/#/# #:# AM","#/#/# #:# PM":"#/#/# #:# PM",
+"# of # asked":"# de # preguntadas","Still to go":"Faltan","# new, # to fix":"# nuevas, # por corregir","Fixed on bonus retries":"Corregidas en repasos extra","# of #":"# de #",
+"Practice set":"Práctica","# of # questions":"# de # preguntas","Question time used":"Tiempo de preguntas usado","# of # min":"# de # min","Fixed on review":"Corregidas en el repaso","Fixed on retry":"Corregidas al reintentar",
+"Questions right":"Preguntas correctas","Questions wrong":"Preguntas incorrectas","Accuracy":"Precisión","Quiz points + game points":"Puntos de preguntas + puntos de juegos","TOTAL SCORE":"PUNTUACIÓN TOTAL",
+"Hall of Fame rank (this device)":"Puesto en el Salón de la Fama (este aparato)","Section":"Sección","Right":"Correctas","Status":"Estado","Good":"Bien","REVIEW":"REPASAR",
+"No questions answered.":"No se contestaron preguntas.","Sections to review:":"Secciones para repasar:","No sections below 70%. Nice work!":"Ninguna sección por debajo del 70%. ¡Buen trabajo!",
+"Packet questions to re-study:":"Preguntas del paquete para volver a estudiar:","Fixed on retry:":"Corregidas al reintentar:","Fixed on review:":"Corregidas en el repaso:",
+"HIGH SCORES ON THIS DEVICE":"PUNTUACIONES MÁS ALTAS EN ESTE APARATO","No scores yet. Be the first!":"Todavía no hay puntuaciones. ¡Sé el primero!","Bonus game records":"Récords de los juegos extra","CLOSE":"CERRAR","Close":"Cerrar",
+/* settings */
+"SETTINGS":"AJUSTES","SOUND + TEACHER TOOLS":"SONIDO + HERRAMIENTAS DEL MAESTRO","Sound effects:":"Efectos de sonido:","Music:":"Música:",
+"Every bonus game has its own soundtrack. Slide to 0 to turn it off.":"Cada juego extra tiene su propia música. Desliza a 0 para apagarla.",
+"Teacher code":"Código del maestro","Enter teacher code":"Escribe el código del maestro","UNLOCK":"DESBLOQUEAR","That code is not right.":"Ese código no es correcto.",
+"Teacher mode is on. Tap a game to test it. Test scores are not saved.":"El modo maestro está activado. Toca un juego para probarlo. Los puntos de prueba no se guardan.","Turn off teacher mode":"Apagar el modo maestro",
+/* castle defense */
+"Archer Tower":"Torre de arqueros","Mage Tower":"Torre de magos","Knight Post":"Puesto de caballeros","Catapult":"Catapulta",
+"Fast arrows at one monster.":"Flechas rápidas contra un monstruo.","Magic blasts hit a small group.":"Explosiones mágicas que golpean a un grupo pequeño.","Sends knights onto the road to block monsters.":"Manda caballeros al camino para bloquear a los monstruos.","Long range boulders. Big splash.":"Rocas de largo alcance. Gran impacto.",
+"Build stronger walls (+# health)":"Murallas más fuertes (+# de vida)","Walls are fully upgraded!":"¡Las murallas están al máximo!","Move the rally flag":"Mover la bandera de reunión","Max level!":"¡Nivel máximo!","Sell tower":"Vender torre","Build a defense":"Construye una defensa",
+"#g":"#o","+#g":"+#o","💡 HINT":"💡 PISTA","🎲 RANDOM GAME":"🎲 JUEGO AL AZAR","SKIP GAME ▶":"SALTAR JUEGO ▶","Tap the road to place the flag":"Toca el camino para poner la bandera","Tap ON the road":"Toca SOBRE el camino","Too far! Stay inside the circle":"¡Muy lejos! Quédate dentro del círculo","Knights, to the flag!":"¡Caballeros, a la bandera!",
+"Monsters left: #":"Monstruos restantes: #","CASTLE #/#":"CASTILLO #/#","CASTLE -#":"CASTILLO -#","Wave # in #":"Oleada # en #","BOSS +#":"JEFE +#",
+"OGRE KING":"REY OGRO","WEREWOLF ALPHA":"HOMBRE LOBO ALFA","RED DRAGON":"DRAGÓN ROJO","LICH KING":"REY LICHE","TROLL WARLORD":"SEÑOR DE LA GUERRA TROL",
+/* fruit / cans / paint / gems */
+"# x COMBO +#":"COMBO x# +#","#x COMBO +#":"COMBO x# +#","BULLSEYE +#":"¡DIANA! +#","JUGGLE +#":"MALABARES +#","BIRD! -#":"¡PÁJARO! -#","HIT! -#":"¡TE DIERON! -#","GOOD GUY! -#":"¡ERA AMIGO! -#",
+"HI!":"¡HOLA!","FRIEND":"AMIGO","DON'T SHOOT":"NO DISPARES","PEACE":"PAZ","BOMB":"BOMBA","BOMB -#":"BOMBA -#",
+"COIN":"MONEDA","PEARL":"PERLA","RING":"ANILLO","NECKLACE":"COLLAR","CROWN":"CORONA","GOLD BAR":"LINGOTE DE ORO","GOLD":"ORO","MINE":"MINA","DYNAMITE":"DINAMITA",
+/* sushi */
+"SALMON":"SALMÓN","TUNA":"ATÚN","SHRIMP":"CAMARÓN","CUCUMBER":"PEPINO","AVOCADO":"AGUACATE","CARROT":"ZANAHORIA","ONION":"CEBOLLA","LEMON":"LIMÓN","EGG":"HUEVO",
+"NOW SERVING":"ATENDIENDO","CHOP:":"CORTA:","PUFFERFISH! -#":"¡PEZ GLOBO! -#","TOO SLOW! -#":"¡MUY LENTO! -#","WRONG ORDER -#":"PEDIDO EQUIVOCADO -#","TIP +#":"PROPINA +#","+ TIP #":"+ PROPINA #","+# TIP":"+# PROPINA","DONE!":"¡LISTO!",
+/* soda */
+"COLA":"COLA","ORANGE":"NARANJA","LIME":"LIMA","GRAPE":"UVA","SODA SLIDE  •  LEVEL #":"DESLIZA REFRESCOS  •  NIVEL #",
+"Pick a flavor below, then tap a bar to slide it!":"¡Elige un sabor abajo y toca una barra para deslizarlo!","WRONG FLAVOR -#":"SABOR EQUIVOCADO -#","CRASH! -#":"¡CHOQUE! -#","TOO THIRSTY! -#":"¡DEMASIADA SED! -#","CHANGED!":"¡CAMBIÓ!","# MORE!":"¡# MÁS!",
+"Customers walk faster":"Los clientes caminan más rápido","A 3rd bar and flavor":"Una 3.ª barra y un 3.er sabor","THIRSTY customers want 2 drinks (x2)":"Los clientes SEDIENTOS quieren 2 bebidas (x2)","SPEEDY runners (lightning bolt) rush the bar":"Corredores VELOCES (con rayo) se lanzan a la barra",
+"A 4th bar":"Una 4.ª barra","A 4th flavor":"Un 4.º sabor","Some customers CHANGE their order!":"¡Algunos clientes CAMBIAN su pedido!","Everyone is faster and thirstier":"Todos van más rápido y tienen más sed",
+/* burger */
+"Second grill":"Segunda parrilla","Cook 4 patties at once":"Cocina 4 carnes a la vez","Turbo fryer":"Freidora turbo","Fries cook twice as fast":"Las papas se cocinan el doble de rápido","Soda machine":"Máquina de refrescos","Customers can add a soda (+#)":"Los clientes pueden agregar un refresco (+#)","Bacon":"Tocino","Bacon burgers sell for # more":"Las hamburguesas con tocino se venden por # más",
+"CHEESE":"QUESO","LETTUCE":"LECHUGA","TOMATO":"TOMATE","BACON":"TOCINO","FRIES":"PAPAS","PATTY":"CARNE","SODA":"REFRESCO",
+"TAP: PATTY":"TOCA: CARNE","FLIP!":"¡VOLTEAR!","READY":"LISTA","TAP TO TOSS":"TOCA PARA TIRAR","SERVE ▶":"SERVIR ▶","TAP: FRY":"TOCA: FREÍR","FRYING...":"FRIENDO...","TAP: SCOOP!":"TOCA: ¡SACAR!","BURNT! TAP":"¡QUEMADAS! TOCA",
+"FRIES READY: #":"PAPAS LISTAS: #","TAP: SODA (#)":"TOCA: REFRESCO (#)","FILLING...":"LLENANDO...","SODA MACHINE":"REFRESCOS","(buy in shop)":"(en la tienda)","Sales #":"Ventas #","Waiting for customers...":"Esperando clientes...",
+"BURNED! -#":"¡SE QUEMÓ! -#","PATTY BURNED! -#":"¡SE QUEMÓ LA CARNE! -#","FRIES BURNED! -#":"¡SE QUEMARON LAS PAPAS! -#","2 patties is the max!":"¡2 carnes es el máximo!","# patties is the max!":"¡# carnes es el máximo!","Still cooking...":"Todavía se está cocinando...","Fry holder is full!":"¡El recipiente de papas está lleno!","Fries are frying...":"Las papas se están friendo...","# sodas ready already!":"¡Ya hay # refrescos listos!",
+"Buy the soda machine first!":"¡Primero compra la máquina de refrescos!","Build a burger first!":"¡Primero arma una hamburguesa!","Tossed it in the trash":"Lo tiraste a la basura","No one is waiting yet":"Todavía no hay nadie esperando","No order yet":"Todavía no hay pedido",
+"They want FRIES too!":"¡También quieren PAPAS!","They want a SODA too!":"¡También quieren un REFRESCO!","WRONG ORDER":"PEDIDO EQUIVOCADO",
+"Sales":"Ventas","Tips":"Propinas","Food":"Comida","Wages":"Sueldos","Rent":"Renta","Upkeep for upgrades":"Mantenimiento de mejoras","PROFIT":"GANANCIA","LOSS":"PÉRDIDA","Restaurant bank":"Banco del restaurante",
+"Profit from each shift goes in the bank. Each upgrade adds # upkeep per shift.":"La ganancia de cada turno va al banco. Cada mejora suma # de mantenimiento por turno.",
+/* clan wars */
+"HUMANS":"HUMANOS","ORCS":"ORCOS","MONSTERS":"MONSTRUOS","Knight":"Caballero","Archer":"Arquero","Paladin":"Paladín","Orc Brute":"Bruto orco","Goblin Spear":"Lancero goblin","Ogre":"Ogro","Dire Wolf":"Lobo feroz","Bone Archer":"Arquero de hueso","Troll":"Trol",
+"Paladins":"Paladines","Ogres":"Ogros","Trolls":"Troles",
+"Strong armor: units have #% more health.":"Armadura fuerte: las unidades tienen #% más vida.","Heavy hitters: units do #% more damage.":"Golpes duros: las unidades hacen #% más daño.","Fast and cheap: units move #% faster and cost #% less.":"Rápidos y baratos: las unidades se mueven #% más rápido y cuestan #% menos.",
+"THE IRON KING":"EL REY DE HIERRO","WARCHIEF GROK":"JEFE DE GUERRA GROK","THE DRAGON":"EL DRAGÓN","SIR VALOR":"SIR VALOR","GRIMTUSK":"COLMILLO SOMBRÍO","NIGHTFANG":"COLMILLO NOCTURNO",
+"Barracks":"Cuartel","Archery Range":"Campo de tiro","Farm":"Granja","Guard Tower":"Torre de guardia","Archery":"Campo de tiro",
+"Trains fighters. Upgrade it to train giants.":"Entrena guerreros. Mejóralo para entrenar gigantes.","Trains shooters that attack from far away.":"Entrena tiradores que atacan desde lejos.","Feeds your army: +# army size.":"Alimenta a tu ejército: +# de tamaño de ejército.","Shoots enemies that come close.":"Dispara a los enemigos que se acercan.",
+"Choose your clan":"Elige tu clan","Build here":"Construir aquí","Repair to full health":"Reparar toda la vida","Upgrade Barracks":"Mejorar cuartel","Upgrade a Barracks first":"Primero mejora un cuartel","Build a Barracks first":"Primero construye un cuartel","Build an Archery Range first":"Primero construye un campo de tiro",
+"Army is full! Build a Farm":"¡El ejército está lleno! Construye una granja","# workers is the max":"# trabajadores es el máximo","Workers cost # gold":"Los trabajadores cuestan # de oro","Worker":"Trabajador","#g #w":"#o #m",
+"Gold #":"Oro #","Wood #":"Madera #","Army #/#":"Ejército #/#","Workers #":"Trabajadores #","Hero back in #":"El héroe vuelve en #","Tap a + pad to build":"Toca un lugar + para construir",
+"RICH MINE: YOURS +#/s":"MINA RICA: TUYA +#/s","RICH MINE: THEIRS":"MINA RICA: SUYA","RICH MINE: CONTROL IT!":"MINA RICA: ¡TÓMALA!",
+"ENEMY: HUMANS":"ENEMIGO: HUMANOS","ENEMY: ORCS":"ENEMIGO: ORCOS","ENEMY: MONSTERS":"ENEMIGO: MONSTRUOS","STRENGTH +#%":"FUERZA +#%","ENEMY":"ENEMIGO",
+"ATTACK!":"¡ATAQUEN!","HOLD THE LINE!":"¡MANTENGAN LA LÍNEA!","CHAAARGE!":"¡A LA CAAARGA!","HOLDING":"EN ESPERA","tap: attack":"toca: atacar","tap: hold back":"toca: esperar","VICTORY! +#":"¡VICTORIA! +#","+# HALL":"+# AYUNTAMIENTO"
+};
 
 /* ===== UTIL ===== */
 function $(id){ return document.getElementById(id); }
@@ -543,7 +907,7 @@ function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):
 function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function mmss(s){ s=Math.max(0,Math.ceil(s)); var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
-function secName(id){ for(var i=0;i<SECS.length;i++){ if(SECS[i].id===id) return SECS[i].name; } return id; }
+function secName(id){ if(LANG==="es" && SECS_ES[id]) return SECS_ES[id]; for(var i=0;i<SECS.length;i++){ if(SECS[i].id===id) return SECS[i].name; } return id; }
 
 /* ===== AUDIO ===== */
 var AC=null;
@@ -592,6 +956,7 @@ function buildTitle(){
   tap($("btnHint"), showHint);
   tap($("btnQuit"), quitTap);
   tap($("cog"), openSettings);
+  $("langTitle").innerHTML=langPillsHTML(); bindLangPills($("langTitle"));
   /* fill in the name and period from last time */
   var last=lsGet("essrev_last",null);
   if(last){ if(last.name) $("inName").value=last.name; if(last.per>=1 && last.per<=8){ ST.per=last.per; $("per"+last.per).className="pill on"; } if(last.mode==="time"||last.mode==="q"||last.mode==="all") ST.mode=last.mode; if(last.mins) ST.mins=last.mins; if(last.q) ST.qTotal=last.q; }
@@ -606,9 +971,9 @@ function drawModeGrid(){
     if(ST.qTotal>avail){ ST.qTotal=0; for(var a=0;a<qs.length;a++){ if(qs[a]<=avail) ST.qTotal=qs[a]; } }
     for(var i=0;i<qs.length;i++){ (function(n){ var d=document.createElement("div"); var off=n>avail; d.className="pill"+(n===ST.qTotal?" on":"")+(off?" dis":""); d.textContent=n+" questions"; d.style.fontSize="14px"; if(off) d.style.opacity="0.3";
       tap(d,function(){ if(n>poolSize()) return; ST.qTotal=n; SFX.click(); drawModeGrid(); checkStart(); }); tg.appendChild(d); })(qs[i]); }
-    $("modeNote").textContent=avail+" questions in the sections you picked. 5 questions, then a bonus game. At the end you can retry the ones you missed, with hints.";
+    $("modeNote").textContent=X(avail+" questions in the sections you picked. 5 questions, then a bonus game. At the end you can retry the ones you missed, with hints.",avail+" preguntas en las secciones que elegiste. 5 preguntas y luego un juego extra. Al final puedes volver a intentar las que fallaste, con pistas.");
   } else if(ST.mode==="all"){
-    $("modeNote").textContent="Every question in the sections you picked ("+poolSize()+" in all). 4 new questions, then a 5th bonus question that brings back one you missed (+50 if you get it right). Then a bonus game. You finish when every question has been answered right.";
+    $("modeNote").textContent=X("Every question in the sections you picked ("+poolSize()+" in all). 4 new questions, then a 5th bonus question that brings back one you missed (+50 if you get it right). Then a bonus game. You finish when every question has been answered right.","Todas las preguntas de las secciones que elegiste ("+poolSize()+" en total). 4 preguntas nuevas y luego una 5.ª pregunta extra que repite una que fallaste (+50 si la aciertas). Después, un juego extra. Terminas cuando todas las preguntas estén contestadas bien.");
   } else {
     var tm=[5,10,15,20];
     for(var t=0;t<tm.length;t++){ (function(m){ var d=document.createElement("div"); d.className="pill"+(m===ST.mins?" on":""); d.textContent=m+" min"; tap(d,function(){ ST.mins=m; SFX.click(); drawModeGrid(); }); tg.appendChild(d); })(tm[t]); }
@@ -618,7 +983,7 @@ function drawModeGrid(){
 function setSecs(u){ for(var i=0;i<SECS.length;i++){ ST.secs[SECS[i].id] = (u===0 || SECS[i].u===u); } SFX.click(); drawSecList(); drawModeGrid(); checkStart(); }
 function drawSecList(){
   var box=$("secList"); box.innerHTML="";
-  for(var i=0;i<SECS.length;i++){ (function(s){ var d=document.createElement("div"); var on=ST.secs[s.id]; d.className="sec"+(on?" on":""); d.innerHTML='<div class="chk">'+(on?"&#10003;":"")+'</div><span class="secid">'+s.id+'</span>'+esc(s.name); tap(d,function(){ ST.secs[s.id]=!ST.secs[s.id]; SFX.click(); drawSecList(); drawModeGrid(); checkStart(); }); box.appendChild(d); })(SECS[i]); }
+  for(var i=0;i<SECS.length;i++){ (function(s){ var d=document.createElement("div"); var on=ST.secs[s.id]; d.className="sec"+(on?" on":""); d.className+=" nt"; d.innerHTML='<div class="chk">'+(on?"&#10003;":"")+'</div><span class="secid">'+s.id+'</span>'+esc(secName(s.id)); tap(d,function(){ ST.secs[s.id]=!ST.secs[s.id]; SFX.click(); drawSecList(); drawModeGrid(); checkStart(); }); box.appendChild(d); })(SECS[i]); }
 }
 function anySec(){ for(var k in ST.secs){ if(ST.secs[k]) return true; } return false; }
 function checkStart(){ var ok = $("inName").value.replace(/\s/g,"").length>=2 && ST.per>0 && anySec() && (ST.mode!=="q" || (ST.qTotal>0 && ST.qTotal<=poolSize())); $("btnStart").className="btn"+(ok?"":" dis"); return ok; }
@@ -693,23 +1058,39 @@ function showQuestion(){
 function renderQ(qi){
   show("scrQuiz"); updTop();
   var q=QB[qi];
-  ST.cur={i:qi}; ST.answered=false; updTop();
+  ST.cur={i:qi}; ST.answered=false; ST.fbKind=null; updTop();
   var dots="", rs=ST.reviewing?0:roundSize(); for(var d=0;d<rs;d++){ var c="dot"; if(d<ST.inRound) c+=(ST.roundRes[d]?" r":" w"); else if(d===ST.inRound) c+=" c"; dots+='<div class="'+c+'"></div>'; }
   $("qDots").innerHTML=dots;
-  $("qChips").innerHTML=(ST.retryNow?'<span class="chip" style="background:#ffd84d;color:#1a1400">BONUS RETRY: +50</span>':'')+'<span class="chip c1">'+q[0]+' '+esc(secName(q[0]))+'</span><span class="chip c2">'+q[1]+'</span><span class="chip c3">Packet '+esc(q[2])+'</span>';
-  $("qText").textContent=q[3];
   $("qTable").innerHTML = (q[9]==="storm")?STORM:"";
-  var opts=shuffle([{t:q[4],ok:true},{t:q[5],ok:false},{t:q[6],ok:false},{t:q[7],ok:false}]);
+  var opts=shuffle([{f:1,ok:true},{f:2,ok:false},{f:3,ok:false},{f:4,ok:false}]);
   ST.cur.opts=opts;
   var box=$("qOpts"); box.innerHTML="";
-  var L=["A","B","C","D"];
-  for(var i=0;i<4;i++){ (function(i){ var b=document.createElement("div"); b.className="opt"; b.id="opt"+i; b.innerHTML="<b>"+L[i]+"</b>"+esc(opts[i].t); tap(b,function(){ answer(i); }); box.appendChild(b); })(i); }
+  for(var i=0;i<4;i++){ (function(i){ var b=document.createElement("div"); b.className="opt"; b.id="opt"+i; tap(b,function(){ answer(i); }); box.appendChild(b); })(i); }
+  fillQ();
   $("fb").style.display="none"; $("btnNext").style.display="none";
   $("hintBox").style.display="none"; $("btnHint").style.display=(ST.reviewing||ST.retryNow)?"block":"none";
 }
-function showHint(){
-  var q=QB[ST.cur.i], hb=$("hintBox"); SFX.click();
-  hb.innerHTML='<div class="h">Topic review: '+esc(q[0]+' '+secName(q[0]))+'</div>'+esc(TOPIC[q[0]]||"")+'<div class="h" style="margin-top:8px">Hint for this question</div>'+esc(QHINT[ST.cur.i]||"Read each choice carefully and rule out the ones that don't fit.");
+/* fills in the question text in the current language (also used when the language is switched) */
+function fillQ(){
+  var q=QB[ST.cur.i], t=qT(ST.cur.i), L=["A","B","C","D"], opts=ST.cur.opts;
+  $("qText").textContent=t[0];
+  $("qChips").innerHTML=(ST.retryNow&&!ST.reviewing?'<span class="chip" style="background:#ffd84d;color:#1a1400">'+X("BONUS RETRY: +50","REPASO EXTRA: +50")+'</span>':'')+'<span class="chip c1">'+q[0]+' '+esc(secName(q[0]))+'</span><span class="chip c2">'+q[1]+'</span><span class="chip c3">'+X("Packet ","Paquete ")+esc(q[2])+'</span>';
+  for(var i=0;i<4;i++){ var b=$("opt"+i); if(b) b.innerHTML="<b>"+L[i]+"</b>"+esc(t[opts[i].f]); }
+  if(ST.answered && ST.fbKind) setFb(ST.fbKind);
+  if($("hintBox").style.display==="block") showHint(true);
+}
+function setFb(kind){
+  var t=qT(ST.cur.i), fb=$("fb"), ex=esc(t[5]), ca='<b>'+X("Correct answer:","Respuesta correcta:")+'</b> '+esc(t[1])+'<br><br>'+ex;
+  ST.fbKind=kind;
+  if(kind==="fixed"){ fb.className="good nt"; fb.innerHTML='<div class="h">'+X("FIXED IT! +50","¡CORREGIDA! +50")+'</div>'+ex; }
+  else if(kind==="right"){ fb.className="good nt"; fb.innerHTML='<div class="h">'+X("CORRECT! +100","¡CORRECTO! +100")+' <span style="color:#ffd84d;font-size:14px">'+X("(+30 castle gold)","(+30 de oro para el castillo)")+'</span></div>'+ex; }
+  else if(kind==="again"){ fb.className="bad nt"; fb.innerHTML='<div class="h">'+X("NOT QUITE","NO EXACTAMENTE")+'</div>'+ca+'<br><br><i>'+X("This one will come back again later.","Esta pregunta volverá a salir más tarde.")+'</i>'; }
+  else { fb.className="bad nt"; fb.innerHTML='<div class="h">'+X("NOT QUITE","NO EXACTAMENTE")+'</div>'+ca; }
+}
+function showHint(quiet){
+  var q=QB[ST.cur.i], hb=$("hintBox"); if(!quiet) SFX.click();
+  hb.className="nt";
+  hb.innerHTML='<div class="h">'+X("Topic review: ","Repaso del tema: ")+esc(q[0]+' '+secName(q[0]))+'</div>'+esc(topicTxt(q[0]))+'<div class="h" style="margin-top:8px">'+X("Hint for this question","Pista para esta pregunta")+'</div>'+esc(qT(ST.cur.i)[6]||X("Read each choice carefully and rule out the ones that don't fit.","Lee cada opción con cuidado y descarta las que no encajan."));
   hb.style.display="block"; $("btnHint").style.display="none";
 }
 function answer(i){
@@ -720,8 +1101,8 @@ function answer(i){
   $("btnHint").style.display="none";
   if(ST.reviewing){
     var rf=$("fb");
-    if(ok){ ST.score+=50; ST.quizPts+=50; ST.fixed.push(ST.cur.i); SFX.right(); rf.className="good"; rf.innerHTML='<div class="h">FIXED IT! +50</div>'+esc(q[8]); }
-    else { SFX.wrong(); rf.className="bad"; rf.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8]); }
+    if(ok){ ST.score+=50; ST.quizPts+=50; ST.fixed.push(ST.cur.i); SFX.right(); setFb("fixed"); }
+    else { SFX.wrong(); setFb("wrong"); }
     rf.style.display="block"; ST.revPos++;
     $("btnNext").textContent=ST.revPos>=ST.revList.length?"SEE REPORT":"NEXT REVIEW QUESTION"; $("btnNext").style.display="block";
     updTop(); setTimeout(function(){ var s=$("scrQuiz"); s.scrollTop=s.scrollHeight; },60);
@@ -731,9 +1112,9 @@ function answer(i){
   if(ST.retryNow){
     if(!ST.roundRes) ST.roundRes=[];
     if(ok){ ST.score+=50; ST.quizPts+=50; ST.fixed.push(ST.cur.i); ST.roundRight++; SFX.right(); if(!ST.td) ST.td={wave:1,towers:{},walls:0,gold:100}; ST.td.gold+=15; if(ST.clan) ST.clan.me.gold+=10;
-      fb.className="good"; fb.innerHTML='<div class="h">FIXED IT! +50</div>'+esc(q[8]); }
+      setFb("fixed"); }
     else { SFX.wrong(); ST.missIdx.push(ST.cur.i); ST.missRound[ST.cur.i]=ST.round;
-      fb.className="bad"; fb.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8])+'<br><br><i>This one will come back again later.</i>'; }
+      setFb("again"); }
     ST.roundRes[ST.inRound]=ok; ST.inRound++; fb.style.display="block";
     $("btnNext").textContent=(ST.inRound>=roundSize() || qDone())?"BONUS GAME!":"NEXT QUESTION"; $("btnNext").style.display="block";
     updTop(); setTimeout(function(){ var s=$("scrQuiz"); s.scrollTop=s.scrollHeight; },60);
@@ -741,11 +1122,11 @@ function answer(i){
   }
   var ss=ST.secStats[q[0]]||{r:0,w:0};
   if(ok){ ss.r++; ST.right++; ST.roundRight++; ST.score+=100; ST.quizPts+=100; SFX.right(); if(!ST.td) ST.td={wave:1,towers:{},walls:0,gold:100}; ST.td.gold+=30; if(ST.clan) ST.clan.me.gold+=20;
-    fb.className="good"; fb.innerHTML='<div class="h">CORRECT! +100 <span style="color:#ffd84d;font-size:14px">(+30 castle gold)</span></div>'+esc(q[8]);
+    setFb("right");
   } else { ss.w++; ST.wrong++; SFX.wrong();
     ST.missed.push(q[2]+" ("+q[0]+")");
     if(ST.mode==="q") ST.missIdx.push(ST.cur.i); else if(ST.mode==="all"){ ST.missIdx.push(ST.cur.i); ST.missRound[ST.cur.i]=ST.round; } else ST.retry.push({i:ST.cur.i, due:ST.qCount+6});
-    fb.className="bad"; fb.innerHTML='<div class="h">NOT QUITE</div><b>Correct answer:</b> '+esc(q[4])+'<br><br>'+esc(q[8]);
+    setFb("wrong");
   }
   ST.secStats[q[0]]=ss;
   if(!ST.roundRes) ST.roundRes=[];
@@ -801,7 +1182,7 @@ function showPick(){
     $("pTitle").textContent="BONUS GAME"; $("pInfo").textContent=ST.roundRight+" of "+ST.inRound+" right: "+bonusSecs()+" seconds";
     var left=0; if(!ST.randUsed) ST.randUsed=[]; for(var g=0;g<GAMES.length;g++){ if(ST.randUsed.indexOf(GAMES[g].k)<0) left++; }
     t='<div class="grid"><div class="btn alt" id="pRand" style="flex:1;margin:4px;font-size:17px;padding:13px 6px">&#127922; RANDOM GAME</div><div class="btn dark" id="pSkip" style="flex:1;margin:4px;font-size:17px;padding:13px 6px">SKIP GAME &#9654;</div></div>'+
-      '<div class="note">Random picks a game you haven\'t gotten yet this session ('+(left||GAMES.length)+' left).</div>'+stop+
+      '<div class="note">'+X('Random picks a game you haven\'t gotten yet this session ('+(left||GAMES.length)+' left).','Al azar elige un juego que todavía no te ha tocado en esta sesión (quedan '+(left||GAMES.length)+').')+'</div>'+stop+
       '<div style="text-align:center;margin-top:6px"><span class="mini" id="pNoGames">Skip all games: just do questions</span></div>';
   }
   $("pTools").innerHTML=t;
@@ -817,7 +1198,7 @@ function showPick(){
   for(var i=0;i<GAMES.length;i++){ (function(g){
     var d=document.createElement("div"); d.className="gcard";
     var b=best[g.k];
-    d.innerHTML='<canvas class="gicon" width="116" height="116" id="ic_'+g.k+'"></canvas><div><div class="gname">'+g.n+'</div><div class="gdesc">'+g.d+'</div>'+(b?'<div class="gbest">Best: '+b.s+' by '+esc(b.n)+'</div>':'')+(g.k==="td"?'<div class="gbest" style="color:#5ff5ff">Next: wave '+(ST.td?ST.td.wave:1)+' &middot; '+(ST.td?ST.td.gold:100)+' gold</div>':'')+(g.k==="clan"&&ST.clan?'<div class="gbest" style="color:#5ff5ff">Map '+ST.clan.map+' &middot; '+Math.floor(ST.clan.me.gold)+' gold &middot; '+Math.floor(ST.clan.me.wood)+' wood</div>':'')+(g.k==="burger"&&ST.burger?'<div class="gbest" style="color:#5ff5ff">Shift '+ST.burger.shift+' &middot; bank '+money(ST.burger.cash)+'</div>':'')+(g.k==="soda"?'<div class="gbest" style="color:#5ff5ff">Next: level '+(ST.sodaLvl||1)+'</div>':'')+'</div>';
+    d.innerHTML='<canvas class="gicon" width="116" height="116" id="ic_'+g.k+'"></canvas><div><div class="gname">'+g.n+'</div><div class="gdesc">'+g.d+'</div>'+(b?'<div class="gbest">'+X("Best: ","Récord: ")+b.s+X(" by "," de ")+'<span class="nt">'+esc(b.n)+'</span></div>':'')+(g.k==="td"?'<div class="gbest" style="color:#5ff5ff">Next: wave '+(ST.td?ST.td.wave:1)+' &middot; '+(ST.td?ST.td.gold:100)+' gold</div>':'')+(g.k==="clan"&&ST.clan?'<div class="gbest" style="color:#5ff5ff">Map '+ST.clan.map+' &middot; '+Math.floor(ST.clan.me.gold)+' gold &middot; '+Math.floor(ST.clan.me.wood)+' wood</div>':'')+(g.k==="burger"&&ST.burger?'<div class="gbest" style="color:#5ff5ff">Shift '+ST.burger.shift+' &middot; bank '+money(ST.burger.cash)+'</div>':'')+(g.k==="soda"?'<div class="gbest" style="color:#5ff5ff">Next: level '+(ST.sodaLvl||1)+'</div>':'')+'</div>';
     tap(d,function(){ SFX.click(); startGame(g.k); });
     box.appendChild(d);
   })(GAMES[i]); }
@@ -933,6 +1314,7 @@ function curScr(){ var a=["scrTitle","scrQuiz","scrPick","scrGame","scrReport","
 function openSettings(){
   au(); buses(); if(GM.run) GM.pause=true;
   var h='<h1 style="font-size:26px">SETTINGS</h1><div class="sub">SOUND + TEACHER TOOLS</div>';
+  h+='<div class="panel"><div class="lbl nt">Language / Idioma</div>'+langPillsHTML()+'</div>';
   h+='<div class="panel"><div class="lbl">Sound effects: <span id="sfxV">'+Math.round(SET.sfx*100)+'%</span></div><input type="range" id="rgSfx" min="0" max="100" value="'+Math.round(SET.sfx*100)+'"></div>';
   h+='<div class="panel"><div class="lbl">Music: <span id="musV">'+Math.round(SET.music*100)+'%</span></div><input type="range" id="rgMus" min="0" max="100" value="'+Math.round(SET.music*100)+'"><div class="note">Every bonus game has its own soundtrack. Slide to 0 to turn it off.</div></div>';
   h+='<div class="panel"><div class="lbl">Teacher code</div>';
@@ -941,7 +1323,7 @@ function openSettings(){
     for(var i=0;i<GAMES.length;i++) h+='<div class="btn dark" id="tg_'+GAMES[i].k+'">TEST '+GAMES[i].n+'</div>';
     h+='<div style="text-align:center"><span class="mini" id="btnLock">Turn off teacher mode</span></div>'; }
   h+='</div><div class="btn dark" id="setClose">CLOSE</div>';
-  var m=$("modal"); m.innerHTML=h; m.style.display="block"; m.scrollTop=0;
+  var m=$("modal"); m.innerHTML=h; m.style.display="block"; m.scrollTop=0; bindLangPills(m);
   $("rgSfx").addEventListener("input",function(){ SET.sfx=this.value/100; $("sfxV").textContent=this.value+"%"; applyVol(); lsSet("essrev_set",SET); },false);
   $("rgSfx").addEventListener("change",function(){ SFX.click(); },false);
   $("rgMus").addEventListener("input",function(){ SET.music=this.value/100; $("musV").textContent=this.value+"%"; applyVol(); lsSet("essrev_set",SET); },false);
@@ -1007,22 +1389,22 @@ function gLoop(ts){
 function qDone(){ return (ST.mode==="q" && ST.asked>=ST.qTotal) || (ST.mode==="all" && ST.asked>=ST.allTotal && ST.missIdx.length===0); }
 function showDone(){
   if(ST.mode==="all"){ show("scrDone");
-    $("doneBody").innerHTML='<div style="height:30px"></div><h1>ALL '+ST.allTotal+' DONE!</h1><div class="sub">EVERY QUESTION ANSWERED RIGHT</div><div class="panel" style="text-align:center"><div style="font-size:18px">First try: <b style="color:#39ff88">'+ST.right+'</b> of <b>'+ST.allTotal+'</b> right.</div><div style="font-size:16px;margin-top:6px">Fixed on bonus retries: <b style="color:#ffd84d">'+ST.fixed.length+'</b></div><div style="font-size:15px;color:#9fb4e6;margin-top:6px">Score: '+ST.score+'</div></div><div class="btn" id="btnSkipRev">SEE REPORT</div>';
+    $("doneBody").innerHTML='<div style="height:30px"></div><h1>ALL '+ST.allTotal+' DONE!</h1><div class="sub">EVERY QUESTION ANSWERED RIGHT</div><div class="panel" style="text-align:center"><div style="font-size:18px">'+X('First try: <b style="color:#39ff88">'+ST.right+'</b> of <b>'+ST.allTotal+'</b> right.','Al primer intento: <b style="color:#39ff88">'+ST.right+'</b> de <b>'+ST.allTotal+'</b> correctas.')+'</div><div style="font-size:16px;margin-top:6px">'+X('Fixed on bonus retries: ','Corregidas en repasos extra: ')+'<b style="color:#ffd84d">'+ST.fixed.length+'</b></div><div style="font-size:15px;color:#9fb4e6;margin-top:6px">'+X('Score: ','Puntos: ')+ST.score+'</div></div><div class="btn" id="btnSkipRev">SEE REPORT</div>';
     SFX.end(); tap($("btnSkipRev"),function(){ finishSession(); }); return; }
-  show("scrDone"); var m=ST.missIdx.length, h='<div style="height:30px"></div><h1>ALL '+ST.qTotal+' DONE!</h1><div class="sub">PRACTICE SET COMPLETE</div><div class="panel" style="text-align:center"><div style="font-size:18px">You got <b style="color:#39ff88">'+ST.right+'</b> of <b>'+ST.qTotal+'</b> right.</div><div style="font-size:15px;color:#9fb4e6;margin-top:6px">Score so far: '+ST.score+'</div></div>';
-  if(m){ h+='<div class="panel"><div style="font-size:16px;line-height:1.4">You missed <b style="color:#ff5ce1">'+m+'</b> question'+(m>1?'s':'')+'. Try '+(m>1?'them':'it')+' again with a <b>hint</b> button that reviews the topic. Every one you fix earns <b style="color:#ffd84d">+50</b>.</div></div><div class="btn alt" id="btnRev">REVIEW MISSED QUESTIONS ('+m+')</div><div class="btn dark" id="btnSkipRev">Skip to report</div>'; }
+  show("scrDone"); var m=ST.missIdx.length, h='<div style="height:30px"></div><h1>ALL '+ST.qTotal+' DONE!</h1><div class="sub">PRACTICE SET COMPLETE</div><div class="panel" style="text-align:center"><div style="font-size:18px">'+X('You got <b style="color:#39ff88">'+ST.right+'</b> of <b>'+ST.qTotal+'</b> right.','Acertaste <b style="color:#39ff88">'+ST.right+'</b> de <b>'+ST.qTotal+'</b>.')+'</div><div style="font-size:15px;color:#9fb4e6;margin-top:6px">'+X('Score so far: ','Puntos hasta ahora: ')+ST.score+'</div></div>';
+  if(m){ h+='<div class="panel"><div style="font-size:16px;line-height:1.4">'+X('You missed <b style="color:#ff5ce1">'+m+'</b> question'+(m>1?'s':'')+'. Try '+(m>1?'them':'it')+' again with a <b>hint</b> button that reviews the topic. Every one you fix earns <b style="color:#ffd84d">+50</b>.','Fallaste <b style="color:#ff5ce1">'+m+'</b> pregunta'+(m>1?'s':'')+'. Inténtala'+(m>1?'s':'')+' otra vez con un botón de <b>pista</b> que repasa el tema. Cada una que corrijas gana <b style="color:#ffd84d">+50</b>.')+'</div></div><div class="btn alt" id="btnRev">'+X('REVIEW MISSED QUESTIONS (','REPASAR PREGUNTAS FALLADAS (')+m+')</div><div class="btn dark" id="btnSkipRev">Skip to report</div>'; }
   else h+='<div class="panel" style="text-align:center;font-size:17px;color:#39ff88">Perfect! You didn\'t miss any.</div><div class="btn" id="btnSkipRev">SEE REPORT</div>';
   $("doneBody").innerHTML=h; SFX.end();
   if(m) tap($("btnRev"),function(){ ST.reviewing=true; ST.reviewed=true; ST.revList=shuffle(ST.missIdx.slice()); ST.revPos=0; renderQ(ST.revList[0]); });
   tap($("btnSkipRev"),function(){ finishSession(); });
 }
 function gStats(){
-  if(GM.kind==="td"){ var st=tdState(); return 'Monsters defeated: '+GM.hits+'  |  Castle: '+GM.tdHP+'/'+tdMaxHP()+(GM.tdWon?'<br><b style="color:#ffd84d">Wave bonus +'+GM.tdWon+'</b>. Your towers will be ready for wave '+st.wave+'.':'<br>Your towers are safe. Try wave '+st.wave+' again next time!'); }
-  if(GM.kind==="sushi") return 'Customers served: '+GM.served+'  |  Mistakes: '+GM.foils;
+  if(GM.kind==="td"){ var st=tdState(); return X('Monsters defeated: ','Monstruos derrotados: ')+GM.hits+X('  |  Castle: ','  |  Castillo: ')+GM.tdHP+'/'+tdMaxHP()+(GM.tdWon?'<br><b style="color:#ffd84d">'+X('Wave bonus +','Bono de oleada +')+GM.tdWon+'</b>. '+X('Your towers will be ready for wave '+st.wave+'.','Tus torres estarán listas para la oleada '+st.wave+'.'):'<br>'+X('Your towers are safe. Try wave '+st.wave+' again next time!','Tus torres están a salvo. ¡Intenta la oleada '+st.wave+' otra vez la próxima!')); }
+  if(GM.kind==="sushi") return X('Customers served: ','Clientes atendidos: ')+GM.served+X('  |  Mistakes: ','  |  Errores: ')+GM.foils;
   if(GM.kind==="clan") return GM.cwMsg;
-  if(GM.kind==="burger") return 'Customers served: '+GM.bz.served+' of '+GM.bz.total+'  |  Walked out: '+GM.bz.lost+bzReport()+'<div style="font-size:22px;font-weight:900;color:#ffd84d;margin-top:8px">&#9749; TAKE A BREAK!</div>Next shift: '+Math.min(12,GM.bz.total+1)+' customers.';
-  if(GM.kind==="soda") return 'Drinks served: '+GM.sd.served+'  |  Mistakes: '+GM.foils+'<br><b style="color:#ffd84d">Level '+GM.sd.lvl+' clear!</b> Next time: level '+(GM.sd.lvl+1)+' with '+Math.min(24,8+2*GM.sd.lvl)+' customers.';
-  return 'Hits: '+GM.hits+'  |  Foils hit: '+GM.foils+(GM.kind==="paint"?'  |  Hearts left: '+GM.hearts:'');
+  if(GM.kind==="burger") return X('Customers served: ','Clientes atendidos: ')+GM.bz.served+X(' of ',' de ')+GM.bz.total+X('  |  Walked out: ','  |  Se fueron: ')+GM.bz.lost+bzReport()+'<div style="font-size:22px;font-weight:900;color:#ffd84d;margin-top:8px">&#9749; '+X('TAKE A BREAK!','¡TÓMATE UN DESCANSO!')+'</div>'+X('Next shift: '+Math.min(12,GM.bz.total+1)+' customers.','Próximo turno: '+Math.min(12,GM.bz.total+1)+' clientes.');
+  if(GM.kind==="soda") return X('Drinks served: ','Bebidas servidas: ')+GM.sd.served+X('  |  Mistakes: ','  |  Errores: ')+GM.foils+'<br><b style="color:#ffd84d">'+X('Level '+GM.sd.lvl+' clear!','¡Nivel '+GM.sd.lvl+' superado!')+'</b> '+X('Next time: level '+(GM.sd.lvl+1)+' with '+Math.min(24,8+2*GM.sd.lvl)+' customers.','La próxima vez: nivel '+(GM.sd.lvl+1)+' con '+Math.min(24,8+2*GM.sd.lvl)+' clientes.');
+  return X('Hits: ','Aciertos: ')+GM.hits+X('  |  Foils hit: ','  |  Errores: ')+GM.foils+(GM.kind==="paint"?X('  |  Hearts left: ','  |  Corazones: ')+GM.hearts:'');
 }
 function gEnd(title){
   GM.run=false; GM.pause=false; musicStop(); SFX.end(); $("tdMenu").style.display="none";
@@ -1040,7 +1422,7 @@ function gEnd(title){
   var best=lsGet("essrev_best",{}), nb=false;
   if(!best[GM.kind] || pts>best[GM.kind].s){ best[GM.kind]={s:pts,n:ST.name}; lsSet("essrev_best",best); nb=true; }
   var o=$("gOver"); o.style.display="block";
-  o.innerHTML='<div style="height:50px"></div><h1>'+(title||"TIME!")+'</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">'+gStats()+'<br>Total score: '+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":(qDone()?"CONTINUE":"NEXT QUESTIONS"))+'</div>';
+  o.innerHTML='<div style="height:50px"></div><h1>'+(title||"TIME!")+'</h1><div class="big">+'+pts+'</div>'+(nb?'<div class="sub">NEW GAME RECORD!</div>':'')+'<div style="font-size:16px;color:#9fb4e6;margin:10px 0 20px 0">'+gStats()+'<br>'+X('Total score: ','Puntos totales: ')+ST.score+'</div><div class="btn" id="contBtn">'+(ST.timeUp?"SEE REPORT":(qDone()?"CONTINUE":"NEXT QUESTIONS"))+'</div>';
   tap($("contBtn"),nextRound);
 }
 function addScore(n,x,y,txt,col){ GM.score+=n; GM.texts.push({x:x,y:y,s:txt||((n>0?"+":"")+n),c:col||(n>0?"#39ff88":"#ff3b5c"),life:1}); if(n<0){ GM.flash=0.35; GM.foils++; } else GM.hits++; }
@@ -1734,19 +2116,19 @@ function tdTap(x,y){
 function tdMenu(which){
   var st=tdState(), el=$("tdMenu"), h='', i;
   GM.pause=true; GM.tdSel=which;
-  h+='<div class="tdgold">Gold: <b>'+st.gold+'</b></div>';
+  h+='<div class="tdgold">'+X('Gold: ','Oro: ')+'<b>'+st.gold+'</b></div>';
   if(which==="castle"){
     var lv=st.walls;
-    h+='<div class="tdh">Castle Walls (level '+lv+'/3)</div><div class="note">Stronger walls let the castle take more hits. Castle health: '+tdMaxHP()+'</div>';
+    h+='<div class="tdh">'+X('Castle Walls (level ','Murallas del castillo (nivel ')+lv+'/3)</div><div class="note">'+X('Stronger walls let the castle take more hits. Castle health: ','Murallas más fuertes aguantan más golpes. Vida del castillo: ')+tdMaxHP()+'</div>';
     if(lv<3) h+='<div class="tdb'+(st.gold<WALLCOST[lv]?' off':'')+'" id="tdW"><span>Build stronger walls (+10 health)</span><b>'+WALLCOST[lv]+'g</b></div>';
     else h+='<div class="note" style="color:#39ff88">Walls are fully upgraded!</div>';
   } else if(st.towers[which]){
     var t=st.towers[which], T=TOWERS[t.type], L=T.lv[t.lvl-1];
-    if(t.type==="knight"){ var KK=KNL[t.lvl-1]; h+='<div class="tdh">'+T.n+' (level '+t.lvl+'/3)</div><div class="note">'+KK[0]+' knights &middot; Armor '+KK[1]+' &middot; Sword '+KK[2]+' &middot; Respawn '+KK[3]+'s</div>';
-      if(t.lvl<3){ var ukc=T.up[t.lvl-1], NK=KNL[t.lvl]; h+='<div class="tdb'+(st.gold<ukc?' off':'')+'" id="tdU"><span>Upgrade: '+NK[0]+' knights, armor '+NK[1]+', sword '+NK[2]+'</span><b>'+ukc+'g</b></div>'; }
+    if(t.type==="knight"){ var KK=KNL[t.lvl-1]; h+='<div class="tdh">'+trS(T.n)+X(' (level ',' (nivel ')+t.lvl+'/3)</div><div class="note">'+KK[0]+X(' knights &middot; Armor ',' caballeros &middot; Armadura ')+KK[1]+X(' &middot; Sword ',' &middot; Espada ')+KK[2]+X(' &middot; Respawn ',' &middot; Reaparecen en ')+KK[3]+'s</div>';
+      if(t.lvl<3){ var ukc=T.up[t.lvl-1], NK=KNL[t.lvl]; h+='<div class="tdb'+(st.gold<ukc?' off':'')+'" id="tdU"><span>'+X('Upgrade: '+NK[0]+' knights, armor '+NK[1]+', sword '+NK[2],'Mejora: '+NK[0]+' caballeros, armadura '+NK[1]+', espada '+NK[2])+'</span><b>'+ukc+'g</b></div>'; }
       h+='<div class="tdb" id="tdF"><span>Move the rally flag</span><b>&#9873;</b></div>'; }
-    else { h+='<div class="tdh">'+T.n+' (level '+t.lvl+'/3)</div><div class="note">Damage '+L[2]+' &middot; Range '+L[0]+' &middot; Attacks every '+L[1]+'s</div>';
-    if(t.lvl<3){ var uc=T.up[t.lvl-1], N=T.lv[t.lvl]; h+='<div class="tdb'+(st.gold<uc?' off':'')+'" id="tdU"><span>Upgrade: damage '+N[2]+', range '+N[0]+'</span><b>'+uc+'g</b></div>'; } }
+    else { h+='<div class="tdh">'+trS(T.n)+X(' (level ',' (nivel ')+t.lvl+'/3)</div><div class="note">'+X('Damage ','Daño ')+L[2]+X(' &middot; Range ',' &middot; Alcance ')+L[0]+X(' &middot; Attacks every ',' &middot; Ataca cada ')+L[1]+'s</div>';
+    if(t.lvl<3){ var uc=T.up[t.lvl-1], N=T.lv[t.lvl]; h+='<div class="tdb'+(st.gold<uc?' off':'')+'" id="tdU"><span>'+X('Upgrade: damage '+N[2]+', range '+N[0],'Mejora: daño '+N[2]+', alcance '+N[0])+'</span><b>'+uc+'g</b></div>'; } }
     if(t.lvl>=3) h+='<div class="note" style="color:#39ff88">Max level!</div>';
     h+='<div class="tdb sell" id="tdS"><span>Sell tower</span><b>+'+Math.floor(t.spent/2)+'g</b></div>';
   } else {
@@ -2130,9 +2512,9 @@ function bzSettle(){
 function money(v){ var n=Math.abs(v); return (v<0?"-":"")+"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)); }
 function bzReport(){ var r=GM.bzRep, st=bzState(); if(!r) return "";
   var row=function(a,b,col){ return '<div style="display:flex;justify-content:space-between;padding:2px 0"><span>'+a+'</span><b style="color:'+(col||'#eaf2ff')+'">'+b+'</b></div>'; };
-  return '<div class="panel" style="text-align:left;font-size:15px;margin:6px auto;max-width:330px"><div class="lbl" style="text-align:center">Shift '+r.shift+' money report ('+r.total+' customers)</div>'+row("Sales",money(r.sales),"#39ff88")+row("Tips",money(r.tips),"#39ff88")+row("Food",money(-r.food),"#ff8a80")+row("Wages",money(-r.wages),"#ff8a80")+row("Rent",money(-r.rent),"#ff8a80")+(r.power?row("Upkeep for upgrades",money(-r.power),"#ff8a80"):'')+'<div style="border-top:2px solid #2b3d7a;margin:5px 0"></div>'+row(r.profit>=0?"PROFIT":"LOSS",money(r.profit),r.profit>=0?"#ffd84d":"#ff3b5c")+row("Restaurant bank",money(st.cash),"#5ff5ff")+'</div>'; }
+  return '<div class="panel" style="text-align:left;font-size:15px;margin:6px auto;max-width:330px"><div class="lbl" style="text-align:center">'+X('Shift '+r.shift+' money report ('+r.total+' customers)','Cuentas del turno '+r.shift+' ('+r.total+' clientes)')+'</div>'+row("Sales",money(r.sales),"#39ff88")+row("Tips",money(r.tips),"#39ff88")+row("Food",money(-r.food),"#ff8a80")+row("Wages",money(-r.wages),"#ff8a80")+row("Rent",money(-r.rent),"#ff8a80")+(r.power?row("Upkeep for upgrades",money(-r.power),"#ff8a80"):'')+'<div style="border-top:2px solid #2b3d7a;margin:5px 0"></div>'+row(r.profit>=0?"PROFIT":"LOSS",money(r.profit),r.profit>=0?"#ffd84d":"#ff3b5c")+row("Restaurant bank",money(st.cash),"#5ff5ff")+'</div>'; }
 function bzShopHTML(){
-  var st=bzState(), h='<div class="panel" style="text-align:left;margin:8px 0"><div class="lbl" style="text-align:center">Upgrade shop: bank <span style="color:#ffd84d">'+money(st.cash)+'</span></div>';
+  var st=bzState(), h='<div class="panel" style="text-align:left;margin:8px 0"><div class="lbl" style="text-align:center">'+X('Upgrade shop: bank ','Tienda de mejoras: banco ')+'<span style="color:#ffd84d">'+money(st.cash)+'</span></div>';
   for(var i=0;i<BUPG.length;i++){ var u=BUPG[i], own=!!st.up[u.k]; h+='<div class="tdb'+(!own && st.cash<u.c?' off':'')+'" id="bzU_'+u.k+'" style="padding:8px 10px;margin:5px 0"><span><b class="tn">'+u.n+'</b><br><small>'+u.d+'</small></span><b>'+(own?'&#10003;':'$'+u.c)+'</b></div>'; }
   return h+'<div class="note">Profit from each shift goes in the bank. Each upgrade adds $2 upkeep per shift.</div></div>';
 }
@@ -2318,10 +2700,10 @@ function cwStart(){
 }
 function cwSave(){
   var w=cwState(), c=GM.cw; if(!w || !c) return;
-  if(GM.cwResult==="win") GM.cwMsg='<b style="color:#ffd84d">You conquered map '+w.map+'!</b><br>Next round: map '+(w.map+1)+' against a new clan. They get tougher every map.';
-  else if(GM.cwResult==="lose") GM.cwMsg='The '+CLANS[w.ai.clan].n+' destroyed your town hall.<br>Your clan rebuilds on map '+w.map+' next round.';
-  else GM.cwMsg='Enemies defeated: '+c.kills+'<br>Your town hall: '+Math.ceil(w.me.hall)+'/'+w.me.hallMax+'  |  Enemy hall: '+Math.ceil(w.ai.hall)+'/'+w.ai.hallMax+'<br><b style="color:#5ff5ff">The war goes on next round!</b>';
-  if(GM.cwResult==="lose" && w.map>=2 && !w.heroOn) GM.cwMsg+='<br><b style="color:#5ff5ff;font-size:18px">A HERO JOINS YOUR CLAN!</b><br>'+CWHERO[w.me.clan].n+' will fight for you from now on. Tap anywhere on the field to send your hero into battle.';
+  if(GM.cwResult==="win") GM.cwMsg=X('<b style="color:#ffd84d">You conquered map '+w.map+'!</b><br>Next round: map '+(w.map+1)+' against a new clan. They get tougher every map.','<b style="color:#ffd84d">¡Conquistaste el mapa '+w.map+'!</b><br>Próxima ronda: mapa '+(w.map+1)+' contra un clan nuevo. Se vuelven más fuertes en cada mapa.');
+  else if(GM.cwResult==="lose") GM.cwMsg=X('The '+CLANS[w.ai.clan].n+' destroyed your town hall.<br>Your clan rebuilds on map '+w.map+' next round.','Los '+T(CLANS[w.ai.clan].n)+' destruyeron tu ayuntamiento.<br>Tu clan se reconstruye en el mapa '+w.map+' la próxima ronda.');
+  else GM.cwMsg=X('Enemies defeated: ','Enemigos derrotados: ')+c.kills+'<br>'+X('Your town hall: ','Tu ayuntamiento: ')+Math.ceil(w.me.hall)+'/'+w.me.hallMax+X('  |  Enemy hall: ','  |  Enemigo: ')+Math.ceil(w.ai.hall)+'/'+w.ai.hallMax+'<br><b style="color:#5ff5ff">'+X('The war goes on next round!','¡La guerra sigue la próxima ronda!')+'</b>';
+  if(GM.cwResult==="lose" && w.map>=2 && !w.heroOn) GM.cwMsg+='<br><b style="color:#5ff5ff;font-size:18px">'+X('A HERO JOINS YOUR CLAN!','¡UN HÉROE SE UNE A TU CLAN!')+'</b><br>'+X(CWHERO[w.me.clan].n+' will fight for you from now on. Tap anywhere on the field to send your hero into battle.',T(CWHERO[w.me.clan].n)+' luchará a tu lado desde ahora. Toca cualquier parte del campo para mandar a tu héroe a la batalla.');
   if(GM.cwResult==="win"){ var nw=cwNewWar(w.me.clan,w.map+1,w.wins+1,GM.test); nw.heroOn=!!w.heroOn; if(GM.test) ST.clanTest=nw; else ST.clan=nw; return; }
   if(GM.cwResult==="lose"){ var lw=cwNewWar(w.me.clan,w.map,w.wins,GM.test); lw.heroOn=!!w.heroOn || w.map>=2; if(GM.test) ST.clanTest=lw; else ST.clan=lw; return; }
   for(var t=0;t<2;t++){ var s=cwSide(t); s.units=[]; for(var i=0;i<c.units.length;i++){ var u=c.units[i]; if(u.dead||u.team!==t||u.hero) continue; s.units.push({role:u.role,fx:u.x/GM.W,fy:u.y/GM.H,hp:u.hp,hold:u.hold,boss:!!u.boss}); } }
@@ -2431,9 +2813,9 @@ function cwTap(x,y){
 function cwMenu(pad){
   var s=cwSide(0), el=$("tdMenu"), h='', b=s.bld[pad], i, C=CLANS[s.clan];
   GM.pause=true; GM.cw.sel=pad;
-  h+='<div class="tdgold">Gold <b>'+Math.floor(s.gold)+'</b> &nbsp;Wood <b style="color:#a5d6a7">'+Math.floor(s.wood)+'</b></div>';
-  if(b){ var B=CWB[b.type]; h+='<div class="tdh">'+B.n+(b.type==="barracks"?' (level '+b.lvl+'/2)':'')+'</div><div class="note" style="text-align:left">'+B.d+' Health: '+Math.ceil(b.hp)+'/'+B.hp+'</div>';
-    if(b.type==="barracks" && b.lvl<2) h+='<div class="tdb'+(s.gold<CWUP.g||s.wood<CWUP.w?' off':'')+'" id="cwU"><span>Upgrade: train '+C.names.big+'s</span><b>'+CWUP.g+'g '+CWUP.w+'w</b></div>';
+  h+='<div class="tdgold">'+X('Gold ','Oro ')+'<b>'+Math.floor(s.gold)+'</b> &nbsp;'+X('Wood ','Madera ')+'<b style="color:#a5d6a7">'+Math.floor(s.wood)+'</b></div>';
+  if(b){ var B=CWB[b.type]; h+='<div class="tdh">'+T(B.n)+(b.type==="barracks"?X(' (level ',' (nivel ')+b.lvl+'/2)':'')+'</div><div class="note" style="text-align:left">'+T(B.d)+X(' Health: ',' Vida: ')+Math.ceil(b.hp)+'/'+B.hp+'</div>';
+    if(b.type==="barracks" && b.lvl<2) h+='<div class="tdb'+(s.gold<CWUP.g||s.wood<CWUP.w?' off':'')+'" id="cwU"><span>'+X('Upgrade: train '+C.names.big+'s','Mejora: entrenar '+T(C.names.big+'s'))+'</span><b>'+CWUP.g+'g '+CWUP.w+'w</b></div>';
     if(b.hp<B.hp) h+='<div class="tdb'+(s.gold<25?' off':'')+'" id="cwR"><span>Repair to full health</span><b>25g</b></div>'; }
   else { h+='<div class="tdh">Build here</div>';
     for(i=0;i<CWBK.length;i++){ var K=CWB[CWBK[i]]; h+='<div class="tdb'+(s.gold<K.g||s.wood<K.w?' off':'')+'" id="cwB_'+CWBK[i]+'"><span><b class="tn">'+K.n+'</b><br><small>'+K.d+'</small></span><b>'+K.g+'g '+K.w+'w</b></div>'; } }
@@ -2547,10 +2929,11 @@ function cwDraw(c){
 }
 function cwIntro(){
   var ex=$("gExtra"), w=cwState(), h='';
-  if(w){ h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">You are the <b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b> vs the <b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>Gold <b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; Wood <b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; Wins '+w.wins+'<br><span style="color:#ff8a80">Map '+w.map+': '+(w.map>1?'enemy units are '+Math.round(12*(w.map-1))+'% stronger, their town hall is tougher, and they start with more gold and buildings.':'the first enemy is the easiest. Every map you win, the next one is harder.')+'</span> When their town hall drops to 10%, their boss <b>'+CWBOSS[w.ai.clan].n+'</b> comes out!'+(cwHeroOn()?'<br><b style="color:#5ff5ff">&#9733; Your hero '+CWHERO[w.me.clan].n+' fights with you. Tap anywhere on the field to send them.</b>':'')+'</div></div>'; ex.innerHTML=h; return; }
+  if(w){ var pct=Math.round(12*(w.map-1));
+    h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">'+X('You are the ','Eres los ')+'<b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b>'+X(' vs the ',' contra los ')+'<b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>'+X('Gold ','Oro ')+'<b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; '+X('Wood ','Madera ')+'<b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; '+X('Wins ','Victorias ')+w.wins+'<br><span style="color:#ff8a80">'+X('Map '+w.map+': '+(w.map>1?'enemy units are '+pct+'% stronger, their town hall is tougher, and they start with more gold and buildings.':'the first enemy is the easiest. Every map you win, the next one is harder.'),'Mapa '+w.map+': '+(w.map>1?'las unidades enemigas son '+pct+'% más fuertes, su ayuntamiento es más resistente y empiezan con más oro y edificios.':'el primer enemigo es el más fácil. Cada mapa que ganes, el siguiente es más difícil.'))+'</span> '+X('When their town hall drops to 10%, their boss <b>'+CWBOSS[w.ai.clan].n+'</b> comes out!','¡Cuando su ayuntamiento baje al 10%, sale su jefe <b>'+T(CWBOSS[w.ai.clan].n)+'</b>!')+(cwHeroOn()?'<br><b style="color:#5ff5ff">&#9733; '+X('Your hero '+CWHERO[w.me.clan].n+' fights with you. Tap anywhere on the field to send them.','Tu héroe '+T(CWHERO[w.me.clan].n)+' lucha contigo. Toca cualquier parte del campo para mandarlo.')+'</b>':'')+'</div></div>'; ex.innerHTML=h; return; }
   $("goBtn").style.display="none";
   h='<div class="lbl" style="margin-top:6px">Choose your clan</div>';
-  for(var k in CLANS){ h+='<div class="tdb" id="cwC_'+k+'" style="text-align:left"><span><b class="tn" style="font-size:17px">'+CLANS[k].n+'</b><br><small>'+CLANS[k].d+' Units: '+CLANS[k].names.melee+', '+CLANS[k].names.ranged+', '+CLANS[k].names.big+'.</small></span><b>&#9654;</b></div>'; }
+  for(var k in CLANS){ h+='<div class="tdb" id="cwC_'+k+'" style="text-align:left"><span><b class="tn" style="font-size:17px">'+CLANS[k].n+'</b><br><small>'+T(CLANS[k].d)+X(' Units: ',' Unidades: ')+T(CLANS[k].names.melee)+', '+T(CLANS[k].names.ranged)+', '+T(CLANS[k].names.big)+'.</small></span><b>&#9654;</b></div>'; }
   ex.innerHTML=h;
   for(var k2 in CLANS){ (function(k){ tap($("cwC_"+k),function(){ SFX.gem(); var nw=cwNewWar(k,1,0,GM.test); if(GM.test) ST.clanTest=nw; else ST.clan=nw; startGame("clan",GM.test); }); })(k2); }
 }
@@ -2630,11 +3013,12 @@ function finishSession(preview){
   var used=Math.round((ST.mins*60-ST.timeLeft)/60*10)/10;
   var rows="", review=[];
   for(i=0;i<SECS.length;i++){ var s=SECS[i], st=ST.secStats[s.id]; if(!st) continue; var n=st.r+st.w, pp=Math.round(st.r*100/n), okk=pp>=70;
-    if(!okk) review.push(s.id+" "+s.name);
-    rows+='<tr><td class="l"><b>'+s.id+'</b> '+esc(s.name)+'</td><td>'+st.r+'/'+n+'</td><td>'+pp+'%</td><td class="'+(okk?"ok":"rv")+'">'+(okk?"Good":"REVIEW")+'</td></tr>'; }
+    if(!okk) review.push(s.id+" "+secName(s.id));
+    rows+='<tr><td class="l nt"><b>'+s.id+'</b> '+esc(secName(s.id))+'</td><td>'+st.r+'/'+n+'</td><td>'+pp+'%</td><td class="'+(okk?"ok":"rv")+'">'+(okk?"Good":"REVIEW")+'</td></tr>'; }
   var miss={}, ml=[]; for(i=0;i<ST.missed.length;i++){ if(!miss[ST.missed[i]]){ miss[ST.missed[i]]=1; ml.push(ST.missed[i]); } }
   var html='<div class="rep"><h2>ESS Semester 1 Review</h2>'+
-   '<div class="row"><span>Name</span><b>'+esc(ST.name)+'</b></div>'+
+   '<div class="row"><span>Name</span><b class="nt">'+esc(ST.name)+'</b></div>'+
+   '<div class="row"><span>Language</span><b class="nt">'+(LANG==="es"?"Español":"English")+'</b></div>'+
    '<div class="row"><span>Period</span><b>'+ST.per+'</b></div>'+
    '<div class="row"><span>Date</span><b>'+ds+' '+hr+':'+(mn<10?"0":"")+mn+' '+ap+'</b></div>'+
    (ST.mode==="all"?'<div class="row"><span>All questions</span><b>'+ST.asked+' of '+ST.allTotal+' asked</b></div>'+(preview?'<div class="row"><span>Still to go</span><b>'+(ST.allTotal-ST.asked)+' new, '+ST.missIdx.length+' to fix</b></div>':'')+'<div class="row"><span>Fixed on bonus retries</span><b class="ok">'+ST.fixed.length+' of '+(ST.fixed.length+ST.missIdx.length)+'</b></div>':ST.mode==="q"?'<div class="row"><span>Practice set</span><b>'+ST.asked+' of '+ST.qTotal+' questions</b></div>':'<div class="row"><span>Question time used</span><b>'+used+' of '+ST.mins+' min</b></div>')+
@@ -2646,7 +3030,7 @@ function finishSession(preview){
    '<div class="row" style="font-size:17px"><span>TOTAL SCORE</span><b>'+ST.score+'</b></div>'+
    (rank?'<div class="row"><span>Hall of Fame rank (this device)</span><b>#'+rank+'</b></div>':'')+
    (rows?'<table><tr><th>Section</th><th>Right</th><th>%</th><th>Status</th></tr>'+rows+'</table>':'<div style="margin-top:8px">No questions answered.</div>')+
-   (review.length?'<div style="margin-top:10px;font-size:13px"><b class="rv">Sections to review:</b> '+esc(review.join("; "))+'</div>':(tot?'<div style="margin-top:10px;font-size:13px" class="ok">No sections below 70%. Nice work!</div>':''))+
+   (review.length?'<div style="margin-top:10px;font-size:13px"><b class="rv">Sections to review:</b> <span class="nt">'+esc(review.join("; "))+'</span></div>':(tot?'<div style="margin-top:10px;font-size:13px" class="ok">No sections below 70%. Nice work!</div>':''))+
    (ml.length?'<div style="margin-top:6px;font-size:13px"><b>Packet questions to re-study:</b> '+esc(ml.join(", "))+'</div>':'')+
    (ST.fixed.length?'<div style="margin-top:6px;font-size:13px"><b class="ok">'+(ST.mode==="all"?"Fixed on retry":"Fixed on review")+':</b> '+esc(ST.fixed.map(function(x){ return QB[x][2]+" ("+QB[x][0]+")"; }).join(", "))+'</div>':'')+
    '</div>';
@@ -2658,9 +3042,9 @@ function showHof(){
   var hof=lsGet("essrev_hof",[]), best=lsGet("essrev_best",{});
   var h='<h1 style="font-size:26px">HALL OF FAME</h1><div class="sub">HIGH SCORES ON THIS DEVICE</div><div class="panel hof">';
   if(!hof.length) h+='<div class="note">No scores yet. Be the first!</div>';
-  for(var i=0;i<hof.length;i++){ var r=hof[i]; h+='<div class="r"><span><b style="color:#ffd84d">#'+(i+1)+'</b> '+esc(r.n)+' <span style="color:#8fa2cf">P'+r.p+'</span></span><span><b style="color:#39ff88">'+r.s+'</b> <span style="color:#8fa2cf">'+r.pct+'%</span></span></div>'; }
+  for(var i=0;i<hof.length;i++){ var r=hof[i]; h+='<div class="r"><span><b style="color:#ffd84d">#'+(i+1)+'</b> <span class="nt">'+esc(r.n)+'</span> <span style="color:#8fa2cf">P'+r.p+'</span></span><span><b style="color:#39ff88">'+r.s+'</b> <span style="color:#8fa2cf">'+r.pct+'%</span></span></div>'; }
   h+='</div><div class="panel hof"><div class="lbl">Bonus game records</div>';
-  for(i=0;i<GAMES.length;i++){ var b=best[GAMES[i].k]; h+='<div class="r"><span>'+GAMES[i].n+'</span><span>'+(b?'<b style="color:#39ff88">'+b.s+'</b> '+esc(b.n):'-')+'</span></div>'; }
+  for(i=0;i<GAMES.length;i++){ var b=best[GAMES[i].k]; h+='<div class="r"><span>'+GAMES[i].n+'</span><span>'+(b?'<b style="color:#39ff88">'+b.s+'</b> <span class="nt">'+esc(b.n)+'</span>':'-')+'</span></div>'; }
   h+='</div><div class="btn dark" id="hofClose">CLOSE</div>';
   var m=$("modal"); m.innerHTML=h; m.style.display="block";
   tap($("hofClose"),function(){ m.style.display="none"; });
@@ -2668,6 +3052,8 @@ function showHof(){
 
 window.addEventListener("resize",function(){ if($("scrGame").style.display==="block") { gResize(); if(!GM.run) drawGame(); } },false);
 document.addEventListener("gesturestart",function(e){ e.preventDefault(); },false);
+document.documentElement.lang=LANG;
+trWatch();
 buildTitle();
 </script>
 </body>
