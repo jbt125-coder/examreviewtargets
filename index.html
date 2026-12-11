@@ -983,6 +983,7 @@ function startGame(k,test){
   tap($("goBtn"),function(){ gi.style.display="none"; GM.run=true; GM.last=0; musicStart(k); requestAnimationFrame(gLoop); });
   if(k==="clan") cwIntro();
   if(k==="burger"){ $("gExtra").innerHTML=bzShopHTML(); bzShopBind(); }
+  if(k==="soda"){ var nw=sodaNew(GM.sd.lvl); if(nw.length) $("gExtra").innerHTML='<div class="panel" style="margin:4px 0 8px 0"><div class="lbl" style="color:#ff80ab">New this level</div><div style="font-size:16px;line-height:1.5">'+nw.join('<br>')+'</div></div>'; }
 }
 function gLoop(ts){
   if(!GM.run) return;
@@ -1913,7 +1914,10 @@ function gUpdate(dt){
 /* ======== SODA SLIDE ======== */
 var SODAF=[{n:"COLA",c:"#6d3412",f:"#c58b5a"},{n:"ORANGE",c:"#ff8f00",f:"#ffe0b2"},{n:"LIME",c:"#64dd17",f:"#ccff90"},{n:"GRAPE",c:"#8e24aa",f:"#e1bee7"}];
 function sodaLvl(){ return GM.test?(ST.sodaTestLvl||1):(ST.sodaLvl||1); }
-function sodaCfg(L){ return {lanes:L<3?2:(L<5?3:4), flav:L<3?2:(L<6?3:4), sp:22+L*5, gap:Math.max(0.9,2.9-L*0.25)}; }
+/* every level is harder: more bars and flavors, faster walkers, quicker arrivals,
+   thirsty customers who want 2 drinks (level 3+), speedy runners (level 4+), and flavor switchers (level 6+) */
+function sodaCfg(L){ return {lanes:L<3?2:(L<5?3:4), flav:L<3?2:(L<6?3:4), sp:20+L*7, gap:Math.max(0.75,2.9-L*0.28), dbl:L>=3?Math.min(0.45,0.12+(L-3)*0.08):0, fast:L>=4?Math.min(0.35,0.1+(L-4)*0.06):0, swap:L>=6?Math.min(0.3,0.08+(L-6)*0.05):0}; }
+function sodaNew(L){ var a=[]; if(L===2) a.push("Customers walk faster"); if(L===3) a.push("A 3rd bar and flavor","THIRSTY customers want 2 drinks (x2)"); if(L===4) a.push("SPEEDY runners (lightning bolt) rush the bar"); if(L===5) a.push("A 4th bar"); if(L===6) a.push("A 4th flavor","Some customers CHANGE their order!"); if(L>6) a.push("Everyone is faster and thirstier"); return a; }
 function sodaTop(){ return GM.H*0.17; }
 function sodaBot(){ return GM.H*0.80; }
 function sodaLaneY(i){ var n=GM.sd.cfg.lanes; return sodaTop()+(i+0.62)*(sodaBot()-sodaTop())/n; }
@@ -1929,7 +1933,8 @@ function sodaSpawn(){
   for(i=0;i<cfg.lanes;i++){ if(cnt[i]<3) ok.push(i); }
   if(!ok.length || sd.spawned>=sd.total) return;
   sd.spawned++;
-  sd.cust.push({lane:pick(ok),x:-26*GM.S,flav:Math.floor(Math.random()*cfg.flav),st:"walk",ph:Math.random()*6,look:makeLook(false),sp:cfg.sp*rnd(0.8,1.25),t:0});
+  var fast=Math.random()<cfg.fast;
+  sd.cust.push({lane:pick(ok),x:-26*GM.S,flav:Math.floor(Math.random()*cfg.flav),st:"walk",ph:Math.random()*6,look:makeLook(false),sp:cfg.sp*rnd(0.8,1.25)*(fast?1.6:1),t:0,need:Math.random()<cfg.dbl?2:1,fast:fast,swap:Math.random()<cfg.swap?rnd(1.5,3.5):0});
 }
 function sodaUpdate(dt){
   var sd=GM.sd, S=GM.S, prog=Math.min(1,GM.t/GM.dur), i, j, c, u;
@@ -1938,6 +1943,8 @@ function sodaUpdate(dt){
   if(sd.pour>0) sd.pour-=dt;
   for(i=0;i<sd.cust.length;i++){ c=sd.cust[i]; c.ph+=dt;
     if(c.st==="walk"){ c.x+=c.sp*S*(0.35+1.1*Math.max(0,Math.sin(c.ph*2.3)))*dt;
+      if(c.swap){ c.swap-=dt; if(c.swap<=0){ c.swap=0; var nf=Math.floor(Math.random()*sd.cfg.flav); if(nf===c.flav) nf=(nf+1)%sd.cfg.flav; c.flav=nf; c.swapT=1.2; tone(1000,0.06,"square",0.05); tone(700,0.08,"square",0.05,null,0.07); } }
+      if(c.swapT>0) c.swapT-=dt;
       if(c.x>=sodaX1()-16*S){ c.st="leave"; c.angry=true; sd.combo=0; addScore(-15,c.x,sodaLaneY(c.lane)-50*S,"TOO THIRSTY! -15"); SFX.bad(); } }
     else if(c.st==="drink"){ c.t-=dt; if(c.t<=0) c.st="leave"; }
     else { c.x-=(c.angry?150:210)*S*dt; if(c.x<-50*S) c.dead=true; } }
@@ -1945,7 +1952,8 @@ function sodaUpdate(dt){
     var best=null; for(j=0;j<sd.cust.length;j++){ c=sd.cust[j]; if(c.lane!==u.lane || c.st!=="walk") continue; if((c.x+14*S>=u.x || u.x<=sodaX0()+2*S) && c.x<u.x+40*S && (!best || c.x>best.x)) best=c; }
     var y=sodaLaneY(u.lane);
     if(best){ u.dead=true;
-      if(best.flav===u.flav){ best.st="drink"; best.t=0.8; sd.combo++; sd.served++; var pts=10+sd.lvl*2+(sd.combo>=3?sd.combo*2:0);
+      if(best.flav===u.flav && best.need>1){ best.need--; best.x=Math.max(-20*S,best.x-40*S); sd.combo++; addScore(5,best.x,y-55*S,"1 MORE!","#5ff5ff"); SFX.ping(); }
+      else if(best.flav===u.flav){ best.st="drink"; best.t=0.8; sd.combo++; sd.served++; var pts=10+sd.lvl*2+(sd.combo>=3?sd.combo*2:0);
         addScore(pts,best.x,y-55*S,sd.combo>=3?(sd.combo+"x COMBO +"+pts):"+"+pts,sd.combo>=3?"#ffd84d":"#39ff88"); SFX.ping();
         if(Math.random()<0.35) sd.coins.push({lane:u.lane,x:best.x,life:5}); }
       else { sd.combo=0; best.sp*=1.15; addScore(-5,best.x,y-55*S,"WRONG FLAVOR -5"); SFX.bad(); burst(u.x,y-10*S,SODAF[u.flav].c,12,200); } }
@@ -1983,7 +1991,10 @@ function drawPatron(c,o,x,y,S){
   if(o.angry){ c.fillStyle="rgba(255,30,30,0.35)"; c.beginPath(); c.arc(0,hy,hr,0,6.283); c.fill(); }
   if(o.st==="drink"){ c.save(); c.translate(-12*S,0); drawCup(c,0,y-14*S,o.flav,S*0.8); c.restore(); }
   c.restore();
-  if(o.st==="walk"){ var bx=x+16*S, by=y-62*S; c.fillStyle="#fff"; c.beginPath(); c.arc(bx,by,13*S,0,6.283); c.fill(); c.beginPath(); c.moveTo(bx-8*S,by+8*S); c.lineTo(bx-14*S,by+16*S); c.lineTo(bx-2*S,by+11*S); c.fill(); drawCup(c,bx,by+9*S,o.flav,S*0.6); }
+  if(o.st==="walk"){ var bx=x+16*S, by=y-62*S; c.fillStyle="#fff"; c.beginPath(); c.arc(bx,by,13*S,0,6.283); c.fill(); c.beginPath(); c.moveTo(bx-8*S,by+8*S); c.lineTo(bx-14*S,by+16*S); c.lineTo(bx-2*S,by+11*S); c.fill(); drawCup(c,bx,by+9*S,o.flav,S*0.6);
+    if(o.swapT>0){ c.strokeStyle="#ffeb3b"; c.lineWidth=3; c.beginPath(); c.arc(bx,by,15*S,0,6.283); c.stroke(); c.fillStyle="#ffeb3b"; c.font="bold "+Math.round(10*S)+"px sans-serif"; c.textAlign="center"; c.fillText("CHANGED!",bx,by-22*S); }
+    if(o.need>1){ c.fillStyle="#ff4081"; c.beginPath(); c.arc(bx+12*S,by-10*S,8*S,0,6.283); c.fill(); c.fillStyle="#fff"; c.font="bold "+Math.round(10*S)+"px sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText("x2",bx+12*S,by-10*S); }
+    if(o.fast){ c.fillStyle="#ffeb3b"; c.beginPath(); c.moveTo(x-14*S,y-58*S); c.lineTo(x-20*S,y-46*S); c.lineTo(x-15*S,y-46*S); c.lineTo(x-19*S,y-36*S); c.lineTo(x-10*S,y-50*S); c.lineTo(x-15*S,y-50*S); c.closePath(); c.fill(); } }
 }
 function sodaDraw(c){
   var sd=GM.sd, S=GM.S, W=GM.W, H=GM.H, i, j, n=sd.cfg.lanes, x0=sodaX0(), x1=sodaX1();
