@@ -780,8 +780,8 @@ var GAMES=[
  {k:"td", n:"CASTLE DEFENSE", d:"Build archers, mages, knights and catapults to stop the monsters. Tap a tower to upgrade it, tap monsters to zap them. Right answers earn 30 gold, and your towers stay for the next wave!"},
  {k:"gems", n:"GEM GRAB", d:"Touch gems and treasure as they fly by and fall from the sky. Crowns and gold bars are worth the most. Avoid mines, dynamite and bombs!"},
  {k:"clan", n:"CLAN WARS", d:"Lead the humans, orcs or monsters! Workers gather gold and wood. Tap a + spot to build, then train an army with the buttons at the bottom. Take the rich mine in the middle and smash their town hall. Your village and army stay for next round, and right answers add 20 gold."},
- {k:"burger", n:"BURGER RUSH", d:"Run a burger shop! Tap the grill to cook a patty, tap FLIP!, then tap it when READY. Add toppings, fry fries, and tap SERVE to match each order. At closing time you see your profit, and you can spend it on upgrades."},
- {k:"soda", n:"SODA SLIDE", d:"Customers walk up to the soda bars. Pick the flavor they want at the bottom, then tap their bar to slide a drink. Tap tip coins! Each time you play it gets harder."}
+ {k:"burger", n:"BURGER RUSH", d:"Run a burger shop! Tap the grill to cook a patty, tap FLIP!, then tap it when READY. Add toppings, fry fries, and tap SERVE to match each order. Serve the whole wave of customers (4 to start, 1 more each shift), then cash out, see your profit and buy upgrades."},
+ {k:"soda", n:"SODA SLIDE", d:"Customers walk up to the soda bars. Pick the flavor they want at the bottom, then tap their bar to slide a drink. Tap tip coins! Finish every customer in the level to clear it. Each time you play, the next level is harder."}
 ];
 function bonusSecs(){ return 20+ST.roundRight*5; }
 function nextRound(){ if(ST.timeUp){ finishSession(); return; } if(qDone()){ showDone(); return; } ST.round++; ST.inRound=0; ST.roundRight=0; ST.roundRes=[]; showQuestion(); }
@@ -974,11 +974,11 @@ function startGame(k,test){
   if(k==="td"){ tdStart(); var ts=tdState(); $("gTime").textContent="WAVE "+ts.wave; }
   GM.cwEnd=null; GM.cwResult=null; GM.cwMsg=""; GM.cw=null; GM.bzRep=null;
   if(k==="clan"){ GM.dur=bonusSecs()+30; if(test) GM.dur=60; $("gTime").textContent=GM.dur; if(cwState()) cwStart(); }
-  if(k==="burger") bzStart();
-  if(k==="soda") sodaStart();
+  if(k==="burger"){ bzStart(); $("gTime").textContent=GM.bz.total+" LEFT"; }
+  if(k==="soda"){ sodaStart(); $("gTime").textContent=GM.sd.total+" LEFT"; }
   var gi=$("gIntro"); gi.style.display="block";
   var desc=""; for(i=0;i<GAMES.length;i++){ if(GAMES[i].k===k) desc=GAMES[i].d; }
-  gi.innerHTML='<div style="height:60px"></div><h1>'+nm+'</h1><div class="sub">'+(k==="td"?'WAVE '+tdState().wave+' &middot; BOSS: '+tdBoss(tdState().wave).n:(k==="soda"?'LEVEL '+GM.sd.lvl+' &middot; ':'')+(k==="burger"?'SHIFT '+bzState().shift+' &middot; ':'')+(k==="clan"&&cwState()?'MAP '+cwState().map+' &middot; SEASON '+cwState().season+' &middot; ':'')+GM.dur+' SECONDS')+(GM.test?' &middot; TEACHER TEST':'')+'</div>'+(k==="td"?'<div style="font-size:20px;color:#ffd84d;font-weight:900;margin-top:8px">'+tdState().gold+' gold to spend</div>':'')+'<div style="font-size:'+(k==="clan"||k==="burger"?16:18)+'px;line-height:1.4;margin:'+(k==="clan"||k==="burger"?10:20)+'px 0">'+esc(desc)+'</div><div id="gExtra"></div><div class="btn" id="goBtn">GO!</div>';
+  gi.innerHTML='<div style="height:60px"></div><h1>'+nm+'</h1><div class="sub">'+(k==="td"?'WAVE '+tdState().wave+' &middot; BOSS: '+tdBoss(tdState().wave).n:(k==="soda"?'LEVEL '+GM.sd.lvl+' &middot; '+GM.sd.total+' CUSTOMERS':(k==="burger"?'SHIFT '+bzState().shift+' &middot; '+GM.bz.total+' CUSTOMERS':(k==="clan"&&cwState()?'MAP '+cwState().map+' &middot; SEASON '+cwState().season+' &middot; ':'')+GM.dur+' SECONDS')))+(GM.test?' &middot; TEACHER TEST':'')+'</div>'+(k==="td"?'<div style="font-size:20px;color:#ffd84d;font-weight:900;margin-top:8px">'+tdState().gold+' gold to spend</div>':'')+'<div style="font-size:'+(k==="clan"||k==="burger"?16:18)+'px;line-height:1.4;margin:'+(k==="clan"||k==="burger"?10:20)+'px 0">'+esc(desc)+'</div><div id="gExtra"></div><div class="btn" id="goBtn">GO!</div>';
   GM.run=false; drawGame();
   tap($("goBtn"),function(){ gi.style.display="none"; GM.run=true; GM.last=0; musicStart(k); requestAnimationFrame(gLoop); });
   if(k==="clan") cwIntro();
@@ -998,6 +998,8 @@ function gLoop(ts){
   $("gTime").textContent=Math.ceil(left);
   if(GM.kind==="paint" && GM.hearts<=0){ gEnd("OUT OF HEARTS!"); return; }
   if(GM.kind==="clan" && GM.cwEnd){ gEnd(GM.cwEnd); return; }
+  if(GM.kind==="burger"){ var bl=bzLeft(); $("gTime").textContent=bl+" LEFT"; if(GM.bz.spawned>=GM.bz.total && GM.cust.length===0){ gEnd("SHIFT OVER!"); return; } requestAnimationFrame(gLoop); return; }
+  if(GM.kind==="soda"){ var sl=sodaLeft(); $("gTime").textContent=sl+" LEFT"; if(GM.sd.spawned>=GM.sd.total && GM.sd.cust.length===0 && GM.sd.cups.length===0){ gEnd("LEVEL "+GM.sd.lvl+" CLEAR!"); return; } requestAnimationFrame(gLoop); return; }
   if(GM.t>=GM.dur){ gEnd(); return; }
   requestAnimationFrame(gLoop);
 }
@@ -1017,8 +1019,8 @@ function gStats(){
   if(GM.kind==="td"){ var st=tdState(); return 'Monsters defeated: '+GM.hits+'  |  Castle: '+GM.tdHP+'/'+tdMaxHP()+(GM.tdWon?'<br><b style="color:#ffd84d">Wave bonus +'+GM.tdWon+'</b>. Your towers will be ready for wave '+st.wave+'.':'<br>Your towers are safe. Try wave '+st.wave+' again next time!'); }
   if(GM.kind==="sushi") return 'Customers served: '+GM.served+'  |  Mistakes: '+GM.foils;
   if(GM.kind==="clan") return GM.cwMsg;
-  if(GM.kind==="burger") return 'Customers served: '+GM.bz.served+'  |  Walked out: '+GM.bz.lost+bzReport();
-  if(GM.kind==="soda") return 'Drinks served: '+GM.sd.served+'  |  Mistakes: '+GM.foils+'<br><b style="color:#ffd84d">Level '+GM.sd.lvl+' done!</b> Next time: level '+(GM.sd.lvl+1)+'.';
+  if(GM.kind==="burger") return 'Customers served: '+GM.bz.served+' of '+GM.bz.total+'  |  Walked out: '+GM.bz.lost+bzReport()+'<div style="font-size:22px;font-weight:900;color:#ffd84d;margin-top:8px">&#9749; TAKE A BREAK!</div>Next shift: '+Math.min(12,GM.bz.total+1)+' customers.';
+  if(GM.kind==="soda") return 'Drinks served: '+GM.sd.served+'  |  Mistakes: '+GM.foils+'<br><b style="color:#ffd84d">Level '+GM.sd.lvl+' clear!</b> Next time: level '+(GM.sd.lvl+1)+' with '+Math.min(24,8+2*GM.sd.lvl)+' customers.';
   return 'Hits: '+GM.hits+'  |  Foils hit: '+GM.foils+(GM.kind==="paint"?'  |  Hearts left: '+GM.hearts:'');
 }
 function gEnd(title){
@@ -1917,18 +1919,20 @@ function sodaBot(){ return GM.H*0.80; }
 function sodaLaneY(i){ var n=GM.sd.cfg.lanes; return sodaTop()+(i+0.62)*(sodaBot()-sodaTop())/n; }
 function sodaX0(){ return GM.W*0.04; }
 function sodaX1(){ return GM.W*0.79; }
-function sodaStart(){ var L=sodaLvl(); GM.sd={lvl:L,cfg:sodaCfg(L),cust:[],cups:[],coins:[],sel:0,lane:0,spawnT:0.4,combo:0,served:0,cd:[0,0,0,0],pour:0}; }
+function sodaStart(){ var L=sodaLvl(), cfg=sodaCfg(L), tot=Math.min(24,6+2*L); GM.sd={lvl:L,cfg:cfg,cust:[],cups:[],coins:[],sel:0,lane:0,spawnT:0.4,combo:0,served:0,cd:[0,0,0,0],pour:0,total:tot,spawned:0}; GM.dur=tot*cfg.gap+6; }
+function sodaLeft(){ var sd=GM.sd, n=sd.total-sd.spawned; for(var i=0;i<sd.cust.length;i++){ if(sd.cust[i].st!=="leave") n++; } return n; }
 function sodaNext(){ if(GM.test) ST.sodaTestLvl=(ST.sodaTestLvl||1)+1; else ST.sodaLvl=(ST.sodaLvl||1)+1; }
 function sodaSpawn(){
   var sd=GM.sd, cfg=sd.cfg, ok=[], cnt=[], i;
   for(i=0;i<cfg.lanes;i++) cnt[i]=0;
   for(i=0;i<sd.cust.length;i++){ if(sd.cust[i].st==="walk") cnt[sd.cust[i].lane]++; }
   for(i=0;i<cfg.lanes;i++){ if(cnt[i]<3) ok.push(i); }
-  if(!ok.length) return;
+  if(!ok.length || sd.spawned>=sd.total) return;
+  sd.spawned++;
   sd.cust.push({lane:pick(ok),x:-26*GM.S,flav:Math.floor(Math.random()*cfg.flav),st:"walk",ph:Math.random()*6,look:makeLook(false),sp:cfg.sp*rnd(0.8,1.25),t:0});
 }
 function sodaUpdate(dt){
-  var sd=GM.sd, S=GM.S, prog=GM.t/GM.dur, i, j, c, u;
+  var sd=GM.sd, S=GM.S, prog=Math.min(1,GM.t/GM.dur), i, j, c, u;
   sd.spawnT-=dt; if(sd.spawnT<=0){ sodaSpawn(); if(sd.lvl>=4 && Math.random()<0.2) sodaSpawn(); sd.spawnT=sd.cfg.gap*rnd(0.75,1.3)*(1-prog*0.3); }
   for(i=0;i<4;i++) sd.cd[i]=Math.max(0,sd.cd[i]-dt);
   if(sd.pour>0) sd.pour-=dt;
@@ -2021,13 +2025,15 @@ function bzTops(){ var a=["cheese","lettuce","tomato"]; if(bzState().up.bacon) a
 function bzStart(){
   var st=bzState(), n=st.up.grill?4:2, g=[];
   for(var i=0;i<n;i++) g.push({st:"empty",t:0});
-  GM.bz={grill:g,fry:{st:"empty",t:0},soda:{st:"empty",t:0},fries:0,drinks:0,tray:{p:0,tops:[]},sales:0,tips:0,food:0,served:0,lost:0};
-  GM.cust=[]; GM.custT=0.4;
+  var tot=Math.min(12,3+st.shift);
+  GM.bz={grill:g,fry:{st:"empty",t:0},soda:{st:"empty",t:0},fries:0,drinks:0,tray:{p:0,tops:[]},sales:0,tips:0,food:0,served:0,lost:0,total:tot,spawned:0};
+  GM.cust=[]; GM.custT=0.4; GM.dur=tot*10;
 }
+function bzLeft(){ var b=GM.bz; return Math.max(0,b.total-b.served-b.lost); }
 function bzMsg(s,col){ GM.texts.push({x:GM.W/2,y:GM.H*0.5,s:s,c:col||"#ffffff",life:1}); }
 function bzPrice(o){ var p=5+(o.p-1)*2; for(var i=0;i<o.tops.length;i++) p+=BTOP[o.tops[i]].p; if(o.fries) p+=3; if(o.soda) p+=2; return p; }
 function bzSpawnCust(){
-  var st=bzState(), prog=GM.t/GM.dur, o={p:Math.random()<0.2+prog*0.25?2:1,tops:[],fries:Math.random()<0.5,soda:!!st.up.soda && Math.random()<0.55}, tp=bzTops();
+  var st=bzState(), prog=Math.min(1,GM.t/GM.dur), o={p:Math.random()<0.2+prog*0.25?2:1,tops:[],fries:Math.random()<0.5,soda:!!st.up.soda && Math.random()<0.55}, tp=bzTops();
   for(var i=0;i<tp.length;i++){ if(Math.random()<0.45) o.tops.push(tp[i]); }
   var items=o.p+o.tops.length+(o.fries?1:0)+(o.soda?1:0);
   GM.cust.push({look:makeLook(false),ord:o,pat:1,patMax:(14+items*3.2)*(1-prog*0.2),x:GM.W+60*GM.S,state:"walk",ph:Math.random()*6});
@@ -2045,7 +2051,7 @@ function bzUpdate(dt){
   var b=GM.bz, st=bzState(), S=GM.S, i, c;
   GM.custT-=dt;
   var waiting=0; for(i=0;i<GM.cust.length;i++){ if(GM.cust[i].state!=="leave") waiting++; }
-  if(waiting<3 && GM.custT<=0){ bzSpawnCust(); GM.custT=rnd(3.5,5.5)*(1-GM.t/GM.dur*0.3); }
+  if(waiting<3 && GM.custT<=0 && b.spawned<b.total){ bzSpawnCust(); b.spawned++; GM.custT=rnd(3.5,5.5)*(1-Math.min(1,GM.t/GM.dur)*0.3); }
   var seat=0;
   for(i=0;i<GM.cust.length;i++){ c=GM.cust[i]; c.ph+=dt;
     if(c.state==="leave"){ c.x+=(c.happy?160:220)*S*dt; if(c.x>GM.W+80*S) c.dead=true; continue; }
@@ -2103,15 +2109,15 @@ function burgerTap(x,y){
 }
 function bzSettle(){
   var b=GM.bz, st=bzState(), up=0; for(var k in st.up) if(st.up[k]) up++;
-  var wages=Math.round(GM.dur*0.25), rent=Math.round(GM.dur*0.25), power=up*2, food=Math.round(b.food*100)/100;
+  var wages=Math.round(b.total*2.5), rent=Math.round(b.total*2.5), power=up*2, food=Math.round(b.food*100)/100;
   var profit=Math.round((b.sales+b.tips-food-wages-rent-power)*100)/100;
-  GM.bzRep={sales:b.sales,tips:b.tips,food:food,wages:wages,rent:rent,power:power,profit:profit,shift:st.shift};
+  GM.bzRep={sales:b.sales,tips:b.tips,food:food,wages:wages,rent:rent,power:power,profit:profit,shift:st.shift,total:b.total};
   st.cash=Math.max(0,Math.round((st.cash+profit)*100)/100); st.shift++;
 }
 function money(v){ var n=Math.abs(v); return (v<0?"-":"")+"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0)); }
 function bzReport(){ var r=GM.bzRep, st=bzState(); if(!r) return "";
   var row=function(a,b,col){ return '<div style="display:flex;justify-content:space-between;padding:2px 0"><span>'+a+'</span><b style="color:'+(col||'#eaf2ff')+'">'+b+'</b></div>'; };
-  return '<div class="panel" style="text-align:left;font-size:15px;margin:6px auto;max-width:330px"><div class="lbl" style="text-align:center">Shift '+r.shift+' money report</div>'+row("Sales",money(r.sales),"#39ff88")+row("Tips",money(r.tips),"#39ff88")+row("Food",money(-r.food),"#ff8a80")+row("Wages",money(-r.wages),"#ff8a80")+row("Rent",money(-r.rent),"#ff8a80")+(r.power?row("Upkeep for upgrades",money(-r.power),"#ff8a80"):'')+'<div style="border-top:2px solid #2b3d7a;margin:5px 0"></div>'+row(r.profit>=0?"PROFIT":"LOSS",money(r.profit),r.profit>=0?"#ffd84d":"#ff3b5c")+row("Restaurant bank",money(st.cash),"#5ff5ff")+'</div>'; }
+  return '<div class="panel" style="text-align:left;font-size:15px;margin:6px auto;max-width:330px"><div class="lbl" style="text-align:center">Shift '+r.shift+' money report ('+r.total+' customers)</div>'+row("Sales",money(r.sales),"#39ff88")+row("Tips",money(r.tips),"#39ff88")+row("Food",money(-r.food),"#ff8a80")+row("Wages",money(-r.wages),"#ff8a80")+row("Rent",money(-r.rent),"#ff8a80")+(r.power?row("Upkeep for upgrades",money(-r.power),"#ff8a80"):'')+'<div style="border-top:2px solid #2b3d7a;margin:5px 0"></div>'+row(r.profit>=0?"PROFIT":"LOSS",money(r.profit),r.profit>=0?"#ffd84d":"#ff3b5c")+row("Restaurant bank",money(st.cash),"#5ff5ff")+'</div>'; }
 function bzShopHTML(){
   var st=bzState(), h='<div class="panel" style="text-align:left;margin:8px 0"><div class="lbl" style="text-align:center">Upgrade shop: bank <span style="color:#ffd84d">'+money(st.cash)+'</span></div>';
   for(var i=0;i<BUPG.length;i++){ var u=BUPG[i], own=!!st.up[u.k]; h+='<div class="tdb'+(!own && st.cash<u.c?' off':'')+'" id="bzU_'+u.k+'" style="padding:8px 10px;margin:5px 0"><span><b class="tn">'+u.n+'</b><br><small>'+u.d+'</small></span><b>'+(own?'&#10003;':'$'+u.c)+'</b></div>'; }
@@ -2204,7 +2210,8 @@ var CLANS={
  monsters:{n:"MONSTERS",d:"Fast and cheap: units move 25% faster and cost 10% less.",hp:1,dmg:1,sp:1.25,cost:0.9,units:{melee:"wolf",ranged:"skeleton",big:"troll"},names:{melee:"Dire Wolf",ranged:"Bone Archer",big:"Troll"}}
 };
 var CWU={melee:{hp:60,dmg:8,rate:0.8,rng:6,sp:30,g:35,w:10},ranged:{hp:36,dmg:7,rate:1.0,rng:80,sp:28,g:25,w:25},big:{hp:170,dmg:20,rate:1.3,rng:8,sp:21,g:60,w:50}};
-var SPR_R={knight:11,paladin:15,archer:10,orc:13,goblin:10,ogre:18,wolf:13,skeleton:11,troll:19};
+var CWBOSS={humans:{n:"THE IRON KING",spr:"paladin",sc:2.1,r:24},orcs:{n:"WARCHIEF GROK",spr:"ogre",sc:1,r:28},monsters:{n:"THE DRAGON",spr:"dragon",sc:1,r:24}};
+var SPR_R={dragon:22,knight:11,paladin:15,archer:10,orc:13,goblin:10,ogre:18,wolf:13,skeleton:11,troll:19};
 var CWB={barracks:{n:"Barracks",g:70,w:80,hp:260,d:"Trains fighters. Upgrade it to train giants."},archery:{n:"Archery Range",g:50,w:90,hp:220,d:"Trains shooters that attack from far away."},farm:{n:"Farm",g:20,w:70,hp:160,d:"Feeds your army: +4 army size."},tower:{n:"Guard Tower",g:40,w:100,hp:280,d:"Shoots enemies that come close."}};
 var CWBK=["barracks","archery","farm","tower"];
 var CWUP={g:60,w:100};
@@ -2231,6 +2238,18 @@ function cwMake(t,role,x,y,hp){
   var mx=Math.round(U.hp*C.hp*ai);
   return {team:t,role:role,spr:spr,x:x,y:y,hp:hp!=null?Math.min(hp,mx):mx,max:mx,dmg:U.dmg*C.dmg*ai,rate:U.rate,rng:U.rng,sp:U.sp*C.sp,r:SPR_R[spr]||12,cd:Math.random()*0.5,ph:Math.random()*6,dir:t===0?1:-1,hitT:0,tgt:null,retT:0,hold:t===1,swing:0};
 }
+function cwMakeBoss(x,y,hp){
+  var w=cwState(), B=CWBOSS[w.ai.clan], u=cwMake(1,"big",x,y), m=1+0.15*(w.map-1);
+  u.boss=true; u.name=B.n; u.spr=B.spr; u.sc=B.sc; u.r=B.r; u.max=Math.round((520+160*w.map)); u.hp=hp!=null?Math.min(hp,u.max):u.max; u.dmg=26*m; u.rate=1.1; u.rng=12; u.sp=24; u.hold=false; u.fly=B.spr==="dragon";
+  return u;
+}
+function cwBossOut(){
+  var w=cwState(); if(w.ai.boss) return; w.ai.boss=true;
+  var h=cwHall(1), u=cwMakeBoss(h.x,h.y+40*GM.S); GM.cw.units.push(u); GM.cw.bossBanner=3;
+  burst(h.x,h.y+30*GM.S,"#b388ff",40,300); SFX.boom(); tone(110,0.8,"sawtooth",0.14,55);
+  GM.texts.push({x:GM.W/2,y:GM.H*0.38,s:u.name+" APPEARS!",c:"#ff5ce1",life:2.5});
+  for(var i=0;i<GM.cw.units.length;i++){ if(GM.cw.units[i].team===1) GM.cw.units[i].hold=false; }
+}
 function cwTrain(t,role){
   var s=cwSide(t), req=role==="ranged"?"archery":(role==="big"?"barracks2":"barracks"), p=cwHas(t,req);
   if(p==null) return role==="ranged"?"Build an Archery Range first":(role==="big"?"Upgrade a Barracks first":"Build a Barracks first");
@@ -2250,7 +2269,7 @@ function cwStart(){
   if(w.season>1){ w.ai.gold+=30+25*w.map; w.ai.wood+=30+15*w.map; }
   GM.cw={units:[],shots:[],wk:[[],[]],aiT:1,mineT:1,owner:-1,hallCd:[0,0],sel:null,kills:0};
   for(t=0;t<2;t++){ var s=cwSide(t); for(i=0;i<s.workers;i++) cwAddWorker(t);
-    for(i=0;i<s.units.length;i++){ var su=s.units[i], nu=cwMake(t,su.role,su.fx*GM.W,su.fy*GM.H,su.hp); nu.hold=!!su.hold; GM.cw.units.push(nu); } s.units=[]; }
+    for(i=0;i<s.units.length;i++){ var su=s.units[i], nu=su.boss?cwMakeBoss(su.fx*GM.W,su.fy*GM.H,su.hp):cwMake(t,su.role,su.fx*GM.W,su.fy*GM.H,su.hp); nu.hold=!!su.hold; GM.cw.units.push(nu); } s.units=[]; }
 }
 function cwSave(){
   var w=cwState(), c=GM.cw; if(!w || !c) return;
@@ -2259,7 +2278,7 @@ function cwSave(){
   else GM.cwMsg='Enemies defeated: '+c.kills+'<br>Your town hall: '+Math.ceil(w.me.hall)+'/'+w.me.hallMax+'  |  Enemy hall: '+Math.ceil(w.ai.hall)+'/'+w.ai.hallMax+'<br><b style="color:#5ff5ff">The war goes on next round!</b>';
   if(GM.cwResult==="win"){ var nw=cwNewWar(w.me.clan,w.map+1,w.wins+1,GM.test); if(GM.test) ST.clanTest=nw; else ST.clan=nw; return; }
   if(GM.cwResult==="lose"){ var lw=cwNewWar(w.me.clan,w.map,w.wins,GM.test); if(GM.test) ST.clanTest=lw; else ST.clan=lw; return; }
-  for(var t=0;t<2;t++){ var s=cwSide(t); s.units=[]; for(var i=0;i<c.units.length;i++){ var u=c.units[i]; if(u.dead||u.team!==t) continue; s.units.push({role:u.role,fx:u.x/GM.W,fy:u.y/GM.H,hp:u.hp,hold:u.hold}); } }
+  for(var t=0;t<2;t++){ var s=cwSide(t); s.units=[]; for(var i=0;i<c.units.length;i++){ var u=c.units[i]; if(u.dead||u.team!==t) continue; s.units.push({role:u.role,fx:u.x/GM.W,fy:u.y/GM.H,hp:u.hp,hold:u.hold,boss:!!u.boss}); } }
 }
 function cwBlds(t){ var s=cwSide(t), a=[], h=cwHall(t); a.push({x:h.x,y:h.y,r:32*GM.S,hall:true,team:t}); for(var p in s.bld){ var pp=cwPadPos(t,+p); a.push({x:pp.x,y:pp.y,r:22*GM.S,pad:+p,team:t,ref:s.bld[p]}); } return a; }
 function cwAlive(o){ if(!o) return false; if(o.role) return !o.dead; var s=cwSide(o.team); return o.hall?s.hall>0:(s.bld[o.pad]===o.ref && o.ref.hp>0); }
@@ -2270,9 +2289,9 @@ function cwHallDown(t){
 }
 function cwDamage(o,d){
   var S=GM.S;
-  if(o.role){ if(o.dead) return; o.hp-=d; o.hitT=0.12; if(o.hp<=0){ o.dead=true; burst(o.x,o.y,o.team===1?"#ff8a80":"#82b1ff",10,160); if(o.team===1){ GM.cw.kills++; addScore(4,o.x,o.y-16*S,"+4"); } } return; }
+  if(o.role){ if(o.dead) return; o.hp-=d; o.hitT=0.12; if(o.hp<=0){ o.dead=true; burst(o.x,o.y,o.team===1?"#ff8a80":"#82b1ff",10,160); if(o.boss){ burst(o.x,o.y,"#ffd84d",40,300); SFX.boom(); } if(o.team===1){ GM.cw.kills++; if(o.boss) addScore(80,o.x,o.y-30*S,o.name+" DEFEATED! +80","#ffd84d"); else addScore(4,o.x,o.y-16*S,"+4"); } } return; }
   var s=cwSide(o.team);
-  if(o.hall){ s.hall-=d; GM.cw.hallHit=o.team; if(s.hall<=0){ s.hall=0; cwHallDown(o.team); } return; }
+  if(o.hall){ s.hall-=d; GM.cw.hallHit=o.team; if(o.team===1 && s.hall>0 && s.hall<=s.hallMax*0.1) cwBossOut(); if(s.hall<=0){ s.hall=0; cwHallDown(o.team); } return; }
   var b=s.bld[o.pad]; if(!b || b!==o.ref) return; b.hp-=d; b.hitT=0.15;
   if(b.hp<=0){ delete s.bld[o.pad]; burst(o.x,o.y,"#8d6e63",22,220); SFX.boom(); if(o.team===1) addScore(20,o.x,o.y-20*S,"+20 "+CWB[b.type].n.toUpperCase()); else GM.texts.push({x:o.x,y:o.y-20*S,s:"Lost your "+CWB[b.type].n+"!",c:"#ff5252",life:1.3}); }
 }
@@ -2419,9 +2438,12 @@ function drawArcherU(c,u,S){
 function cwDrawUnit(c,u){
   var S=GM.S, r=u.r*S;
   c.strokeStyle=TEAMC[u.team]; c.lineWidth=2.5; c.beginPath(); c.ellipse(u.x,u.y+r*0.85,r*0.95,r*0.35,0,0,6.283); c.stroke();
-  if(u.spr==="knight"||u.spr==="paladin"){ var sc=u.spr==="paladin"?1.45:1; c.save(); c.translate(u.x,u.y); c.scale(sc,sc); if(u.hitT>0) c.globalAlpha=0.6; drawKnight(c,{x:0,y:0,face:u.dir,walking:u.walking,ph:u.ph,swing:u.swing>0?u.swing:0,hp:1,max:1},S); c.restore(); c.globalAlpha=1; }
+  if(u.boss){ c.save(); c.shadowColor="#ff5ce1"; c.shadowBlur=16; c.strokeStyle="#ff5ce1"; c.lineWidth=3; c.beginPath(); c.ellipse(u.x,u.y+r*0.85,r*1.1,r*0.4,0,0,6.283); c.stroke(); c.restore(); }
+  if(u.spr==="knight"||u.spr==="paladin"){ var sc=u.sc||(u.spr==="paladin"?1.45:1); c.save(); c.translate(u.x,u.y); c.scale(sc,sc); if(u.hitT>0) c.globalAlpha=0.6; drawKnight(c,{x:0,y:0,face:u.dir,walking:u.walking,ph:u.ph,swing:u.swing>0?u.swing:0,hp:1,max:1},S); c.restore(); c.globalAlpha=1; }
   else if(u.spr==="archer"){ if(u.hitT>0) c.globalAlpha=0.6; drawArcherU(c,u,S); c.globalAlpha=1; }
-  else drawMon(c,{x:u.x,y:u.y,r:r,ph:u.walking?u.ph:0,k:u.spr,dir:u.dir,hitT:u.hitT,hp:1,max:1});
+  else drawMon(c,{x:u.x,y:u.y,r:r,ph:u.walking||u.fly?u.ph:0,k:u.spr,dir:u.dir,hitT:u.hitT,hp:u.boss?u.hp:1,max:u.boss?u.max:1,boss:!!u.boss,fly:!!u.fly});
+  if(u.boss && u.spr==="paladin"){ var cy=u.y-r*2.6; c.fillStyle="#ffd84d"; c.beginPath(); c.moveTo(u.x-9*S,cy+6*S); c.lineTo(u.x-9*S,cy-4*S); c.lineTo(u.x-4*S,cy+1*S); c.lineTo(u.x,cy-6*S); c.lineTo(u.x+4*S,cy+1*S); c.lineTo(u.x+9*S,cy-4*S); c.lineTo(u.x+9*S,cy+6*S); c.fill(); }
+  if(u.boss) return;
   if(u.hp<u.max){ var bw=Math.max(18*S,r*1.8), by=u.y-r*1.9; c.fillStyle="rgba(0,0,0,0.6)"; c.fillRect(u.x-bw/2,by,bw,3.5*S); c.fillStyle=TEAMC[u.team]; c.fillRect(u.x-bw/2,by,bw*Math.max(0,u.hp/u.max),3.5*S); }
 }
 function cwDrawWorker(c,k,t,S){
@@ -2454,7 +2476,8 @@ function cwDraw(c){
   for(i=0;i<GM.cw.shots.length;i++){ var sh=GM.cw.shots[i]; if(sh.k==="tower"||sh.k==="archer"||sh.k==="skeleton"){ c.strokeStyle=sh.k==="skeleton"?"#e0e0e0":"#4e342e"; c.lineWidth=2; c.beginPath(); c.moveTo(sh.x,sh.y); c.lineTo(sh.x-Math.cos(sh.a||0)*9*S,sh.y-Math.sin(sh.a||0)*9*S); c.stroke(); } else { c.fillStyle="#8d6e63"; c.beginPath(); c.arc(sh.x,sh.y,3*S,0,6.283); c.fill(); } }
   /* top label + bottom bar */
   var ai=w.ai; c.font="bold "+Math.round(12*S)+"px sans-serif"; c.textAlign="left"; c.fillStyle="#ffcdd2"; var hudH=($("hud").offsetHeight||34);
-  c.fillText("ENEMY: "+CLANS[ai.clan].n+"  •  MAP "+w.map,8*S,hudH+12*S);
+  c.fillText("ENEMY: "+CLANS[ai.clan].n+"  •  MAP "+w.map+"  •  STRENGTH +"+Math.round(12*(w.map-1))+"%",8*S,hudH+12*S);
+  for(i=0;i<GM.cw.units.length;i++){ var bu=GM.cw.units[i]; if(!bu.boss) continue; var bbw=W*0.6, bbx=W*0.2, bby=hudH+24*S; c.fillStyle="rgba(0,0,0,0.65)"; c.fillRect(bbx,bby,bbw,16*S); c.fillStyle="#ff5ce1"; c.fillRect(bbx,bby,bbw*Math.max(0,bu.hp/bu.max),16*S); c.fillStyle="#fff"; c.font="bold "+Math.round(11*S)+"px sans-serif"; c.textAlign="center"; c.fillText("BOSS: "+bu.name,W/2,bby+8.5*S); c.textAlign="left"; }
   var bh=cwBarH(), by=H-bh-4*S, B=cwBtns(), bw=W/5;
   c.fillStyle="rgba(8,12,28,0.88)"; c.fillRect(0,by-24*S,W,bh+28*S);
   c.fillStyle="#ffd84d"; c.font="bold "+Math.round(13*S)+"px sans-serif"; c.textAlign="left"; c.fillText("Gold "+Math.floor(w.me.gold),8*S,by-11*S); c.fillStyle="#a5d6a7"; c.fillText("Wood "+Math.floor(w.me.wood),W*0.28,by-11*S); c.fillStyle="#cfe0ff"; c.fillText("Army "+cwCount(0)+"/"+cwCap(0),W*0.53,by-11*S); c.fillText("Workers "+w.me.workers,W*0.76,by-11*S);
@@ -2470,7 +2493,7 @@ function cwDraw(c){
 }
 function cwIntro(){
   var ex=$("gExtra"), w=cwState(), h='';
-  if(w){ h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">You are the <b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b> vs the <b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>Gold <b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; Wood <b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; Wins '+w.wins+'</div></div>'; ex.innerHTML=h; return; }
+  if(w){ h='<div class="panel" style="margin:8px 0"><div style="font-size:15px;line-height:1.4">You are the <b style="color:#5ff5ff">'+CLANS[w.me.clan].n+'</b> vs the <b style="color:#ff8a80">'+CLANS[w.ai.clan].n+'</b>.<br>Gold <b style="color:#ffd84d">'+Math.floor(w.me.gold)+'</b> &middot; Wood <b style="color:#a5d6a7">'+Math.floor(w.me.wood)+'</b> &middot; Wins '+w.wins+'<br><span style="color:#ff8a80">Map '+w.map+': enemy units are '+Math.round(12*(w.map-1))+'% stronger and earn more gold.</span> When their town hall drops to 10%, their boss <b>'+CWBOSS[w.ai.clan].n+'</b> comes out!</div></div>'; ex.innerHTML=h; return; }
   $("goBtn").style.display="none";
   h='<div class="lbl" style="margin-top:6px">Choose your clan</div>';
   for(var k in CLANS){ h+='<div class="tdb" id="cwC_'+k+'" style="text-align:left"><span><b class="tn" style="font-size:17px">'+CLANS[k].n+'</b><br><small>'+CLANS[k].d+' Units: '+CLANS[k].names.melee+', '+CLANS[k].names.ranged+', '+CLANS[k].names.big+'.</small></span><b>&#9654;</b></div>'; }
